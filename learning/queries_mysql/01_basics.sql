@@ -70,3 +70,4 @@ SELECT * FROM employee_demographics WHERE first_name LIKE 'A__'; # A + 2 charact
 SELECT * FROM employee_demographics WHERE first_name LIKE 'A___%';
 
 SELECT * FROM employee_demographics WHERE birth_date LIKE '1989%'; # born in 1989
+
