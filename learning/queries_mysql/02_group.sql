@@ -32,7 +32,7 @@ SELECT * FROM employee_demographics ORDER BY gender, age DESC ;
 SELECT * FROM employee_demographics ORDER BY gender DESC , age ;
 
 
-SELECT * FROM employee_demographics ORDER BY age, gender # useless
+SELECT * FROM employee_demographics ORDER BY age, gender; # useless
 
 #ordering by position of the column
 # 5 = gender, 4 = age
