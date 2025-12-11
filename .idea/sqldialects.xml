@@ -13,6 +13,5 @@
     <file url="file://$PROJECT_DIR$/learning/queries_sqlite/01_basics.sql" dialect="SQLite" />
     <file url="file://$PROJECT_DIR$/learning/queries_sqlite/Query.sql" dialect="SQLite" />
     <file url="file://$PROJECT_DIR$/queries/Query.sql" dialect="MySQL" />
-    <file url="file://$PROJECT_DIR$/../../leetCode_problems/databases/easy/175_combine.sql" dialect="MySQL" />
   </component>
 </project>
