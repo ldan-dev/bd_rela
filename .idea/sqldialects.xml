@@ -7,10 +7,12 @@
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/04_joins.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/Query.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/creation_db.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/learning/queries_mysql/db_course/05_union.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/db_course/Advanced - CTEs.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_psql/Query.sql" dialect="PostgreSQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_sqlite/01_basics.sql" dialect="SQLite" />
     <file url="file://$PROJECT_DIR$/learning/queries_sqlite/Query.sql" dialect="SQLite" />
     <file url="file://$PROJECT_DIR$/queries/Query.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/../../leetCode_problems/databases/easy/175_combine.sql" dialect="MySQL" />
   </component>
 </project>
