@@ -87,3 +87,5 @@ cte2 AS
 SELECT * FROM cte1
 JOIN cte2
 ON cte1.employee_id = cte2.employee_id;
+
+# min: 2h30
