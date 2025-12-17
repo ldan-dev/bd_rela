@@ -9,6 +9,8 @@
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/06_strings.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/07_case.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/08_subquery.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/learning/queries_mysql/09_win-func.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/learning/queries_mysql/10_CTE.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/Query.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/creation_db.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/db_course/Advanced - CTEs.sql" dialect="MySQL" />
