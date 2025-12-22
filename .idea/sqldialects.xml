@@ -16,10 +16,12 @@
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/13_triggers.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/Query.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/creation_db.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/learning/queries_mysql/data_cleaning/01_.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/db_course/Advanced - CTEs.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_psql/Query.sql" dialect="PostgreSQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_sqlite/01_basics.sql" dialect="SQLite" />
     <file url="file://$PROJECT_DIR$/learning/queries_sqlite/Query.sql" dialect="SQLite" />
     <file url="file://$PROJECT_DIR$/queries/Query.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/queries/Query_1.sql" dialect="SQLite" />
   </component>
 </project>
