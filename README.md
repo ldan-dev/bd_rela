@@ -1,5 +1,3 @@
-# bd_rela
-
 # BD RELACIONALES
 <!-- https://github.com/ldan-dev/bd_rela -->
 
