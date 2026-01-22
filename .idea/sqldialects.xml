@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="SqlDialectMappings">
+    <file url="file://$PROJECT_DIR$/db_examples/sakila-db/sakila-schema.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/dicis/01-19-26.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/dicis/nota_01_introduccion_sql.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/01_basics.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/02_group.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/03_limits.sql" dialect="MySQL" />
@@ -16,7 +19,9 @@
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/13_triggers.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/Query.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/creation_db.sql" dialect="MySQL" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/data_cleaning/01_.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/learning/queries_mysql/data_cleaning/01_removeDuplicates.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/learning/queries_mysql/data_cleaning/02_standardizeData.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/learning/queries_mysql/data_cleaning/03_missingValues.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/db_course/Advanced - CTEs.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_psql/Query.sql" dialect="PostgreSQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_sqlite/01_basics.sql" dialect="SQLite" />
