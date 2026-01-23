@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="SqlDialectMappings">
+    <file url="file://$PROJECT_DIR$/db_examples/sakila-db/sakila-data.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/db_examples/sakila-db/sakila-schema.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/db_examples/world-db/world.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/dicis/01-19-26.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/dicis/nota_01_introduccion_sql.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/01_basics.sql" dialect="MySQL" />
