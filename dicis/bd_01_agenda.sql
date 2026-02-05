@@ -38,18 +38,20 @@ CREATE TABLE IF NOT EXISTS contacto(
 # crear tablas dependientes
 
 CREATE TABLE IF NOT EXISTS cita(
-    ci_id INT NOT NULL AUTO_INCREMENT ,
-    ci_lugar VARCHAR(60) NOT NULL ,
-    ci_fecha DATE NOT NULL ,
-    ci_hora TIME NOT NULL,
-    ci_con_id INT,
+    cit_id INT NOT NULL AUTO_INCREMENT ,
+    cit_lugar VARCHAR(60) NOT NULL ,
+    cit_fecha DATE NOT NULL ,
+    cit_hora TIME NOT NULL,
+    cit_con_id INT,
 
-    PRIMARY KEY (ci_id),
-    INDEX idx_fecha(ci_fecha), # indice simple (1 columna)
-    INDEX idx_fechahora(ci_fecha, ci_hora), # índice compuesto (2 o más columnas)
+    PRIMARY KEY (cit_id),
+    INDEX idx_fecha(cit_fecha), # indice simple (1 columna)
+    INDEX idx_fechahora(cit_fecha, cit_hora), # índice compuesto (2 o más columnas)
+
+    UNIQUE uni_fechahora(cit_hora,cit_fecha),
 
     CONSTRAINT fk_con_ci # generar una restriccion
-        FOREIGN KEY (ci_con_id) # llave foranea en la tabla local
+        FOREIGN KEY (cit_con_id) # llave foranea en la tabla local
         REFERENCES contacto(con_id) # llave primaria en tabla referenciada
 );
 
@@ -284,10 +286,6 @@ INSERT INTO contacto (con_nombre, con_telefono, con_direccion, con_correo) VALUE
 
 # ----------
 
-CREATE TABLE aña(
-    id INT AUTO_INCREMENT NOT NULL PRIMARY KEY ,
-    email VARCHAR(40) UNIQUE
-);
 
 # Crea un índice único con los atributos indicados.
 
