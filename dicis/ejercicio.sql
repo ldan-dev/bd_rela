@@ -49,3 +49,4 @@ CREATE TABLE IF NOT EXISTS estudiante(
 
 #         CONSTRAINT chk_sem CHECK(est_semestre BETWEEN 1 AND 18)
 );
+
