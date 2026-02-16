@@ -281,3 +281,318 @@ SELECT *
 FROM coche;
 
 DROP TABLE coche;
+
+
+# ---- TIME ----
+# MySQL recupera y muestra lo valores de TIME en formato:
+#	'HHH:MM:SS'
+# Los valores de TIME están entre:
+#	'-838:59:59' a '838:59:59'
+
+# La parte de las horas puede ser más grande de 24, porque este
+# tipo se puede usar tanto para las horas del día (que son
+# inferiores a 24), como para medir un tiempo transcurrido
+# (o un intervalor de tiempo) entre dos eventos (que puede
+# ser mayor de 24H o incluso negativo).
+
+CREATE TABLE IF NOT EXISTS examen(
+	exa_id INT,
+    exa_curso VARCHAR(40),
+    exa_fecha DATE,
+    exa_hora_inicio TIME
+);
+
+INSERT INTO examen (exa_id, exa_curso, exa_fecha, exa_hora_inicio)
+	VALUES (1, 'Sistemas de Administración de Datos', '2025-09-15', '12:00:00');
+
+INSERT INTO examen (exa_id, exa_curso, exa_fecha, exa_hora_inicio)
+	VALUES (1, 'Sistemas de Administración de Datos', '2025-10-20', '900:00:00');
+# Error Code: 1292. Incorrect time value: '900:00:00' for
+# column 'exa_hora_inicio' at row 1
+
+SELECT * FROM examen;
+
+DROP TABLE examen;
+
+# --------------------------------------------------------------------
+
+# +++++++++++++++++++++++++++++++++++++++
+# +    DATOS DE TIPO CADENA (STRING)    +
+# +++++++++++++++++++++++++++++++++++++++
+# En MySQL los tipos de datos cadena (string) son:
+#	- CHAR, VARCHAR, TEXT --> caracteres
+#   - BINARY, VARBINARY, BLOB --> bytes
+
+#	- ENUM y SET
+
+# Notas generales:
+# 1. Cuando se definen atributos como cadenas de caracteres con CHAR,
+# VARCHAR y TEXT, la longitud se interpreta en caracteres.
+
+# 2. Cuando se definen atributos como cadenas binarias con BINARY,
+# VARBINARY y BLOB, la longitud se interpreta en bytes.
+
+# 3. Los tipos de cadenas de caracteres se intepretan utilizando
+# una tabla de codificación. Un caracter puede necesitar más de 1
+# byte para ser representado dependiendo de la tabla utilizada.
+
+# 4. Los tipos binarios son secuencias de bits, no se interprentan
+# utilizando una tabla de codificación.
+
+# ---- CHAR y VARCHAR ----
+# 1. La longitud de un valor CHAR es FIJA a la longitud definida
+# en el atributo.
+# La longitud puede estar entre 0 y 255
+# Cuando se almacena un valor CHAR, se ajusta hacia la izquierda
+# con espacios blancos (o NULL).
+
+# Por ejemplo:
+#	tes_atributo CHAR(30)
+# Puede contener hasta 30 caracteres.
+# Si se ingresan menos caracteres, MySQL rellena la columna con
+# espacios en blanco (NULL) a la derecha hasta  completar los
+# 30 caracteres.
+# Si se ingresan más del límite, MySQL marca error.
+
+# 2. Los valoes de los atributos VARCHAR son cadenas de longitud
+# variable. Se almacenan solo los caracteres que se ingresan.
+# Las columnas VARCHAR no se ajustan
+# La longitud puede estar entre 0 y 65535
+
+/*
+Value		| CHAR(4) | Storage Required | VARCHAR(4) | Storage Required
+--------------------------------------------------------------------------------
+''			| '    '  | 4 bytes			 | ''		  | 1 byte
+'ab'		| 'ab  '  | 4 bytes			 | 'ab'		  | 3 bytes
+'abcd'		| 'abcd'  | 4 bytes			 | 'abcd'	  | 5 bytes
+'abcdefgh'	| ¡Error! | No se almacena	 | ¡Error!    | No se almacena
+*/
+
+DROP TABLE coche;
+
+CREATE TABLE IF NOT EXISTS coche(
+	coc_id INT,
+    coc_marca VARCHAR(10),
+    coc_modelo VARCHAR(40),
+    coc_color CHAR(10)
+);
+
+SELECT *
+FROM coche;
+
+INSERT INTO coche (coc_id, coc_marca, coc_modelo, coc_color)
+	VALUES (1, 'Volkswagen', 'Passat', 'Negro');
+
+INSERT INTO coche (coc_id, coc_marca, coc_modelo, coc_color)
+	VALUES (2, 'General Motors', 'Voyager', 'Azul Marino');
+# Error Code: 1406. Data too long for column 'coc_marca' at row 1
+# Error Code: 1406. Data too long for column 'coc_color' at row 1
+
+INSERT INTO coche (coc_id, coc_marca, coc_modelo, coc_color)
+	VALUES (2, 'General M', 'Voyager', 'Azul');
+DROP TABLE coche;
+
+### Notas sobre CHAR y VARCHAR
+# 1. Cuando se leen los datos, a CHAR siempre se le quitan los espacios
+# (NULL) agregados, pero en disco siempre utilizará el espacio definido.
+# 2. CHAR es más rápido de leer/procesar porque ya se sabe la longitud
+# de todos los datos de antemano. Mientras que VARCHAR tiene que leer
+# la longitud de cada valor guardado.
+# 3. CHAR puede ocupar más espacio, si no se almacenan siempre la
+# misma cantidad de caracteres en cada valor. Es útil cuando
+# los valores del atributo siempre tienen la misma longitud
+# (p. ej. RFC, CLABE, C.P., teléfono, etc.)
+# 4. VARCHAR utiliza al menos 1 byte extra para indicar la longitud
+# real en bytres almacenados: Logitud de la cadena + bytes extra.
+
+# Nota: Si sé cuántos caracteres va a tener mi atributo y siempre
+# es la misma longitud, uso CHAR. En otro caso, uso VARCHAR.
+
+# ---- BINARY y VARBINARY ----
+
+# Los tipos BINARY y VARBINARY son similares a CHAR y VARCHAR,
+# excepto que almacenan cadenas binarias (secuencias de bits) en
+# lugar de cadenas de caracteres.
+# La longitud máxima permitida par BINARY y VARBINARY es la misma
+# que para CHAR y VACHAR, excepto que la longitud en tipos
+# binarios se mide en bytes.
+
+CREATE TABLE IF NOT EXISTS coche(
+	coc_id INT,
+    coc_marca VARCHAR(10),
+    coc_modelo VARCHAR(40),
+    coc_color BINARY(10)
+);
+
+SELECT * FROM coche;
+
+INSERT INTO coche (coc_id, coc_marca, coc_modelo, coc_color)
+	VALUES (1, 'Volkswagen', 'Passat', 'Negro');
+
+# En la tabla de consulta, se observa un BLOB en el color,
+# indicando que es una cadena de bits. No está usando la
+# tabla de codificación para interpretar la secuencia de bits.
+
+DROP TABLE coche;
+
+# Generalmente los tipos binarios son utilizados para almacenar
+# información que no son caracteres entendibles, como por ejemplo:
+# imágenes, archivos PDF, documentos DOCX, archivos multimedia, etc.
+
+# aqui poner los archivos q vamos a poner en el blob
+SELECT @@global.secure_file_priv # /var/lib/mysql-files/
+
+# ---- TEXT y BLOB ----
+# Un atributo TEXT es similar a un VARCHAR en que almacena una
+# secuencia variable de caracteres, pero permite una mayor
+# cantidad de caracteres.
+# Hay 4 subtipos de TEXT:
+#	TINYTEXT, TEXT, MEDIUMTEXT y LONGTEXT
+# Los valores de TEXT se tratan como cadenas de caracteres usando
+# una tabla de codificación (UTF-8)
+
+# Un BLOB es similar a VARBINARY en que almacena una secuencia
+# variable de bytes, pero permite una mayor cantidad de bytes.
+# Hay 4 subtipos de BLOB:
+#	TINYBLOB, BLOB, MEDIUMBLOB, LONGBLOB
+# Los valores BLOB se tratan como cadenas binarias (secuencias
+# de bits), no se interpretan
+
+/*
+Data type				| Storage required
+-------------------------------------------
+TINYTEXT, TINYBLOB		| L + 1 bytes, where L < 2^8
+TEXT, BLOB				| L + 2 bytes, where L < 2^16
+MEDIUMTEXT, MEDIUMBLOB	| L + 3 bytes, where L < 2^24
+LONGTEXT, LONGBLOB		| L + 4 bytes, where L < 2^32
+*/
+# Para los tipos TEXT, recordar que un caracter puede ocupar
+# más de 1 byte.
+
+CREATE TABLE IF NOT EXISTS coche(
+	coc_id INT,
+    coc_marca VARCHAR(10),
+    coc_modelo VARCHAR(40),
+    coc_anio YEAR,
+    coc_descripcion MEDIUMTEXT,
+    coc_foto LONGBLOB
+);
+
+INSERT INTO coche (coc_id, coc_marca, coc_modelo, coc_anio,
+					coc_descripcion, coc_foto)
+	VALUES (1, 'Volkswagen', 'Passat', 2026,
+			'Auto de la nueva línea de sedanes eléctricos de VW',
+			LOAD_FILE('C:/ProgramData/MySQL/MySQL Server 8.0/Uploads/vw_passat_2026.jpeg'));
+
+DROP TABLE coche;
+
+### Notas sobre TEXT y BLOB
+# 1. El tipo TEXT es útil para almacenar texto largo. Generalmente
+# utilizado para almacenar cuadros de descripción (productos),
+# notas médicas, cuerpo de artículos (noticias, correos).
+# 2. El tipo BLOB es útil para almacenar secuencias largas de bytes.
+# p. ej. imágenes grandes, audio, video, etc.
+
+### Notas sobre la carga de archivos.
+# 1. Los archivos para cargar con LOAD_FILE deben estar ubicados en el
+# servidor (de momento: localhost) y el usuario actual (de momento root)
+# debe tener permisos para leerlos (FILE privilege). La carpeta
+# de datos está asociada con el servidor.
+# C:/ProgramData/MySQL/MySQL Server 8.0/Uploads/
+# El servidor no tiene permisos para ver el resto de archivos del S.O.
+
+# 2. Los privilegios se pueden ver desde WorkBench en:
+# Server/Users and Privileges/root/Administrative roles --> FILE privilege
+
+# 3. En el localhost, los datos se suelen almacenar en la ruta indicada
+# por la variable de entorno de MySQL: secure-file-privilege
+
+# 4. Para saber la ruta definida actualmente en esta variable:
+SELECT @@global.secure_file_priv;
+
+# 5. También se puede revisar en WorkBench:
+# Server/Status and System variables/System variables --> secure-file-priv
+
+
+
+# ---------------------------
+# ---- ENUM ----
+# ENUM es un objeto de cadena de caracteres con un valor elegido de
+# una lista de valores permitidos que se definen de forma explícita
+# al crear la tabla.
+
+CREATE TABLE IF NOT EXISTS camisa(
+	cam_id INT,
+    cam_tipo VARCHAR(30),
+    cam_color VARCHAR(15),
+    cam_talla ENUM('xch', 'ch', 'm', 'g', 'xg', 'xxg')
+);
+
+INSERT INTO camisa (cam_id, cam_tipo, cam_color, cam_talla)
+	VALUES (1, 'Polo', 'Azul Marino', 'm');
+
+INSERT INTO camisa (cam_id, cam_tipo, cam_color, cam_talla)
+	VALUES (2, 'Cuello V', 'Blanco', 'xl');
+# Error Code: 1265. Data truncated for column 'cam_talla' at row 1
+# El valor ingresado no existe en la definición del atributo
+
+DROP TABLE camisa;
+
+CREATE TABLE IF NOT EXISTS camisa(
+	cam_id INT,
+    cam_tipo VARCHAR(30),
+    cam_color VARCHAR(15),
+    cam_talla ENUM('xch', 'ch', 'm', 'g', 'xg', 'xxg') DEFAULT 'ch'
+);
+
+INSERT INTO camisa (cam_id, cam_tipo, cam_color)
+	VALUES (1, 'Polo', 'Azul Marino');
+# No se da la talla, se toma el valor por DEFAULT
+
+SELECT *
+FROM camisa;
+
+DROP TABLE camisa;
+
+
+# --------------------
+# ---- SET ----
+# SET es un objeto de cadena de caracteres que puede tener cero o
+# más valores, cada uno de los cuales puede elegirse de una lista
+# de valores permitidos, la cual se define al crear la tabla.
+
+# Los valores de la columna SET que constan de varios miembros del
+# conjunto se especifican separados por coma (,); por lo tanto
+# los miembros del conjunto NO PUEDEN CONTENER COMAS en su definición.
+
+CREATE TABLE IF NOT EXISTS noticia(
+	not_id INT,
+    not_titulo VARCHAR(140),
+    not_cuerpo TEXT,
+    not_categoria SET('Deportes', 'Espectáculos', 'Policial', 'Finanzas')
+);
+
+INSERT INTO noticia (not_id, not_titulo, not_cuerpo, not_categoria)
+	VALUES (1, 'La cena de despedida de Lionel Messi en Barcelona',
+			'Los jugadores del Barca se dieron cita el domingo por la noche
+        en el famoso restaurante Can Pineda de Barcelona. Estuvieron
+        acompañados de varias celebridades y se tomaron fotos con
+        sus fans que asistieron a la puerta del lugar',
+        'Deportes,Espectáculos');
+
+INSERT INTO noticia (not_id, not_titulo, not_cuerpo, not_categoria)
+	VALUES (2, 'La cena de despedida de Lionel Messi en Barcelona',
+			'Los jugadores del Barca se dieron cita el domingo por la noche
+        en el famoso restaurante Can Pineda de Barcelona. Estuvieron
+        acompañados de varias celebridades y se tomaron fotos con
+        sus fans que asistieron a la puerta del lugar',
+        'Deportes,Sociales');
+# Error Code: 1265. Data truncated for column 'not_categoria' at row 1
+# La categoría 'Sociales' no forma parte de los valores válidos
+# definidos en el conjunto.
+
+SELECT *
+FROM noticia;
+
+DROP TABLE noticia;
+
