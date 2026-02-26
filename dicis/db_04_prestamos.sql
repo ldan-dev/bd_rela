@@ -38,7 +38,6 @@ CREATE TABLE IF NOT EXISTS prestamo(
     INDEX idx_fecha_fin(pre_fecha_vencimiento),
 #     INDEX idx_fecha_vencimiento(pre_fecha_vencimiento),
     CONSTRAINT chk_fechas CHECK ( pre_fecha_vencimiento >  pre_fecha_inicio),
-
     CONSTRAINT fk_pre_cli_id
         FOREIGN KEY (pre_cli_id)
         REFERENCES cliente(cli_id)
@@ -69,47 +68,48 @@ CREATE TABLE IF NOT EXISTS pago(
 # 1. Implementación
 # 2. Hacer el modelo/diagrama
 # 3. Insertar datos
-# 	1. Insertar 3 clientes diversos
-# 	2. Insertar 2 préstamos para cada cliente
-# 	3. Insertar 3 pagos para cada préstamo
+    # 1. Insertar 5 clientes diversos.
+    # 2. Insertar entre 1 y 2 préstamos para cada cliente registrado.
+    # 3. Insertar entre 2 y 3 pagos para cada préstamo.
+
+
+INSERT INTO cliente (cli_nombre, cli_correo, cli_telefono, cli_direccion) VALUES
+('Ana López', 'ana.lopez@email.com', '5551234567', 'Calle 1 #100'),
+('Luis Pérez', 'luis.perez@email.com', '5552345678', 'Calle 2 #200'),
+('María García', 'maria.garcia@email.com', '5553456789', 'Calle 3 #300'),
+('Carlos Ruiz', 'carlos.ruiz@email.com', '5554567890', 'Calle 4 #400'),
+('Sofía Torres', 'sofia.torres@email.com', '5555678901', 'Calle 5 #500');
+
+# 2. Insertar entre 1 y 2 préstamos para cada cliente registrado.
+INSERT INTO prestamo (pre_monto, pre_tasa_interes, pre_fecha_inicio, pre_fecha_vencimiento, pre_cli_id) VALUES
+(5000.00, 5.0, '2026-02-01', '2026-08-01', 1),
+(7000.00, 6.0, '2026-03-01', '2026-09-01', 1),
+(3000.00, 5.5, '2026-02-10', '2026-08-10', 2),
+(4500.00, 5.0, '2026-02-15', '2026-08-15', 3),
+(6000.00, 6.0, '2026-03-05', '2026-09-05', 3),
+(3500.00, 5.0, '2026-02-20', '2026-08-20', 4),
+(8000.00, 6.5, '2026-03-10', '2026-09-10', 5);
+
+# 3. Insertar entre 2 y 3 pagos para cada préstamo.
+INSERT INTO pago (pag_fecha, pag_monto, pag_metodo, pag_pre_id) VALUES
+('2026-02-15', 1000.00, 'Efectivo', 1),
+('2026-03-15', 1500.00, 'Transferencia', 1),
+('2026-04-15', 2000.00, 'Tarjeta', 1),
+('2026-03-20', 2000.00, 'Efectivo', 2),
+('2026-04-20', 2500.00, 'Transferencia', 2),
+('2026-02-25', 1200.00, 'Efectivo', 3),
+('2026-03-25', 1800.00, 'Tarjeta', 3),
+('2026-02-28', 1500.00, 'Efectivo', 4),
+('2026-03-28', 2000.00, 'Transferencia', 4),
+('2026-04-28', 1000.00, 'Tarjeta', 4),
+('2026-03-10', 2000.00, 'Efectivo', 5),
+('2026-04-10', 2500.00, 'Transferencia', 5),
+('2026-02-22', 1200.00, 'Efectivo', 6),
+('2026-03-22', 1800.00, 'Tarjeta', 6),
+('2026-03-15', 3000.00, 'Efectivo', 7),
+('2026-04-15', 3500.00, 'Transferencia', 7);
 
 # 3.
-
-#  	1. Insertar 3 clientes diversos
-INSERT INTO cliente (cli_nombre, cli_correo, cli_telefono, cli_direccion) VALUES
-('Ana Morales','ana.morales@example.com','5512340001','Calle Olmo 123, Ciudad A'),
-('Bruno Díaz','bruno.diaz@example.com','5523450002','Avenida Sol 45, Ciudad B'),
-('Carla Pinto','carla.pinto@example.com','5534560003','Boulevard Luna 78, Ciudad C');
-
-#  	2. Insertar 2 préstamos para cada cliente
-INSERT INTO prestamo (pre_monto, pre_tasa_interes, pre_fecha_inicio, pre_fecha_vencimiento, pre_cli_id) VALUES
-(5000.00,6.50,'2024-01-10','2025-01-10',1),
-(12000.00,5.00,'2024-03-01','2026-03-01',1),
-(8000.00,5.75,'2024-02-15','2025-02-15',2),
-(15000.00,6.00,'2024-06-01','2026-06-01',2),
-(10000.00,5.25,'2024-04-10','2025-04-10',3),
-(20000.00,7.00,'2024-07-01','2027-07-01',3);
-
-#  	3. Insertar 3 pagos para cada préstamo
-INSERT INTO pago (pag_fecha, pag_monto, pag_metodo, pag_pre_id) VALUES
-('2024-02-10',500.00,'Transferencia',1),
-('2024-03-10',700.00,'Tarjeta',1),
-('2024-04-10',600.00,'Efectivo',1),
-('2024-04-01',1000.00,'Transferencia',2),
-('2024-05-01',1200.00,'Tarjeta',2),
-('2024-06-01',1100.00,'Efectivo',2),
-('2024-03-15',800.00,'Transferencia',3),
-('2024-04-15',900.00,'Tarjeta',3),
-('2024-05-15',850.00,'Efectivo',3),
-('2024-07-01',1500.00,'Transferencia',4),
-('2024-08-01',1600.00,'Tarjeta',4),
-('2024-09-01',1550.00,'Efectivo',4),
-('2024-05-10',1000.00,'Transferencia',5),
-('2024-06-10',1100.00,'Tarjeta',5),
-('2024-07-10',1050.00,'Efectivo',5),
-('2024-08-01',2000.00,'Transferencia',6),
-('2024-09-01',2100.00,'Tarjeta',6),
-('2024-10-01',2050.00,'Efectivo',6);
 
 SELECT *
 FROM cliente;
