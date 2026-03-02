@@ -1,39 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DataSourcePerFileMappings">
-    <file url="file://$PROJECT_DIR$/dicis/01-19-26.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/dicis/bd_01_agenda.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/dicis/db_02_carreras.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/dicis/db_03_libreria.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/dicis/db_04_prestamos.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
     <file url="file://$PROJECT_DIR$/dicis/db_05_peliculas.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/dicis/ejercicio.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/dicis/ejercico2.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/dicis/exercises_01_insert.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/dicis/nota_01_introduccion_sql.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/dicis/nota_02_estilo_de_codigo.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/dicis/program_01_insert.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/dicis/program_02_tipo_datos.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/01_basics.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/02_group.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/03_limits.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/04_joins.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/05_union.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/06_strings.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/07_case.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/08_subquery.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/09_win-func.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/10_CTE.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/11_temp-tables.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/12_storedProced.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/13_triggers.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/Query.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/creation_db.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/data_cleaning/01_removeDuplicates.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/data_cleaning/02_standardizeData.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_mysql/data_cleaning/03_missingValues.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/learning/queries_psql/Query.sql" value="b587dd88-0a9b-4e82-83cb-d55b5548e258" />
-    <file url="file://$PROJECT_DIR$/learning/queries_sqlite/Query.sql" value="bb6439e5-0640-4121-8d7f-91f8a228a102" />
-    <file url="file://$PROJECT_DIR$/queries/Query.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
+    <file url="file://$PROJECT_DIR$/dicis/db_06_gestion_empleados.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
   </component>
 </project>
