@@ -87,8 +87,8 @@ CREATE TABLE IF NOT EXISTS puesto(
     CONSTRAINT fk_pue_dep
         FOREIGN KEY (pue_dep_id)
             REFERENCES departamento(dep_id)
-            ON DELETE CASCADE
-            ON UPDATE CASCADE,
+            ON DELETE RESTRICT
+            ON UPDATE RESTRICT ,
 
     UNIQUE uni_emp_pue(pue_emp_id, pue_id) # empleado con cierto puesto que sea unico
 );
@@ -105,8 +105,15 @@ CREATE TABLE IF NOT EXISTS asistencia(
     CONSTRAINT fk_asi_emp
        FOREIGN KEY (asi_emp_id)
        REFERENCES empleado(emp_id)
-           ON DELETE CASCADE
-           ON UPDATE CASCADE,
+           ON DELETE RESTRICT
+           ON UPDATE RESTRICT ,
 
     CONSTRAINT chk_fecha CHECK ( asi_hora_entrada < asi_hora_salida )
 );
+
+###############################
+
+
+
+SELECT *
+FROM asistencia;
