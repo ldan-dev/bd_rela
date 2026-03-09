@@ -98,7 +98,8 @@ CREATE TABLE IF NOT EXISTS asistencia(
             ON DELETE CASCADE
  );
 
-
+SELECT *
+FROM asistencia;
 
 # ----------------------
 # - BD de conferencias -
