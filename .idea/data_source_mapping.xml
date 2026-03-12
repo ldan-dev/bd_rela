@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DataSourcePerFileMappings">
-    <file url="file://$PROJECT_DIR$/dicis/db_07_conferencias.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
-    <file url="file://$PROJECT_DIR$/dicis/db_08_clinica.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
+    <file url="file://$PROJECT_DIR$/dicis/db_09_banco.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
+    <file url="file://$PROJECT_DIR$/dicis/db_10_tienda.sql" value="639c8128-8444-439f-b3f6-d151253d817b" />
   </component>
 </project>
