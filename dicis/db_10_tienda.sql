@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS producto(
    prod_descripcion TINYTEXT NOT NULL ,
    prod_precio DECIMAL(10,2) COMMENT 'Precio en MXN'
                CONSTRAINT chk_precio CHECK ( prod_precio > 0 ) NOT NULL ,
-   prod_stock INT COMMENT 'Cantidad de productos disponibles' NOT NULL ,
+   prod_stock INT UNSIGNED COMMENT 'Cantidad de productos disponibles' NOT NULL ,
    prod_cat_id INT NOT NULL ,
 
    PRIMARY KEY (prod_id),
@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS pedido(
     ped_id INT AUTO_INCREMENT NOT NULL ,
     ped_cli_id INT NOT NULL ,
     ped_fecha_hora DATETIME NOT NULL ,
-    ped_total DECIMAL(10, 2) COMMENT 'Total a pagar' NOT NULL ,
+    ped_total DECIMAL(10, 2) COMMENT 'Total a pagar' DEFAULT 0.1 ,
 
     PRIMARY KEY (ped_id),
 
@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS pedido(
 CREATE TABLE IF NOT EXISTS detalle_pedido(
     det_ped_id INT COMMENT 'id del pedido' NOT NULL ,
     det_prod_id INT COMMENT 'id del producto a comprar' NOT NULL ,
-    det_cantidad INT COMMENT 'cantidad de un producto en el pedido'
+    det_cantidad INT UNSIGNED COMMENT 'cantidad de un producto en el pedido'
                 CONSTRAINT chk_ped_cant CHECK ( det_cantidad > 0 ) NOT NULL ,
     det_subtotal DECIMAL(10, 2) COMMENT 'subtotal  de un producto en un pedido',
 
