@@ -91,7 +91,7 @@ CREATE TABLE IF NOT EXISTS inscripcion(
             REFERENCES torneo(tor_id)
                 ON UPDATE CASCADE
                 ON DELETE RESTRICT ,
-    CONSTRAINT fk_jug_tor
+    CONSTRAINT fk_ins_jug
         FOREIGN KEY (ins_jug_id)
             REFERENCES jugador(jug_id)
             ON UPDATE CASCADE
