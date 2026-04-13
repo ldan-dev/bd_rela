@@ -1,0 +1,160 @@
+# Carrera: Licenciatura en Ingeniería de Datos e Inteligencia Artificial
+# CURSO: Bases de datos relacionales
+# SEMESTRE: 2026 Enero-Junio
+# PROFESOR: DR. Juan Carlos Gómez Carranza
+# AUTOR: Aviña Neri Leonardo Daniel
+# FECHA: 13/04/2026
+# DESCRIPCIÓN: DB DE a 
+
+
+# fk_(tabla_actual)_(tabla_apuntada)
+# CONSTRAINT chk_ CHECK ()
+
+# PK's:
+# Regla 1: Combinación de INT's si es posible
+# Regla 2: Agregar otro atributo si es necesario
+# Regla 3: Si incluye datos no numéricos, mejor crear columna id
+
+# +++++++++++ SELECT sencillo +++++++++++
+#     --------------------------------------------------------------------
+#         02 - En la base de las carreras:
+# 1. Recupera todos los atributos de las carreras de las divisiones DICIS, DICIVA y DECEA.
+# 2. Recupera todos los atributos de las carreras de la división DICIS con sede 'Salamanca'.
+# 4. Recupera todos los atributos de las carreras que contengan la palabra 'Sistemas' en su nombre, solo para las divisiones que inicien con DI.
+# 4. Recupera todos los atributos de las carreras que NO lleven en su nombre la palabra 'Ingeniería' de las divisiones DICIS y DICIVA.
+# 5. Recupera el nombre, abreviatura y división de las carreras que inicien su abreviatura con 'LI' y tengan sede en Guanajuato.
+# 6. Recupera los nombres de las distintas divisiones de la universidad.
+# 7. Recupera los nombres de las distintas divisiones y sedes de la universidad.
+# 8. Recupera la concatenación de (nombre, apellido paterno, apellido materno) y el correo de los estudiantes de la carrera con id 3 que tengan correo con terminación 'ugto.mx'.
+# 9. Recupera la concatenación de (nombre, apellido paterno, apellido materno) y el correo de los estudiantes de las carreras de 1 a 5, que tengan correo que NO termine en 'ugto.mx'.
+# 10. Recupera la concatenación de (nombre, apellido paterno, apellido materno), el semestre y el id de la carrera de los estudiantes de semestres 3, 5 y 9 de las carreras con id 2 y 4.
+# 11. Recupera todos los atributos de los estudiantes con apellido paterno 'Pérez' de las carreras con id 1, 3 y 5, de semestres 2, 4 y 6.
+# 12. Recupera los distintos años de ingreso de los estudiantes.
+# 13. Recupera los distintos nombres de los estudiantes que tengan apellido paterno o materno que terminen en 'ez'.
+# --------------------------------------------------------------------
+# 03 - En la base del catálogo de libreria:
+# 1. Recupera todos los atributos de los autores de nacionalidades mexicana, chilena y argentina.
+# 2. Recupera todos los atributos de los autores de nacionalidad mexicana cuyo nombre inicie con 'j' y termine con 'ez'
+# 3. Recupera todos los atributos de los autores cuya nacionalidad termine con 'ana' y cuyo nombre termine con 'ez'
+# 4. Recupera las distintas nacionalidades de los autores.
+# 5. Recupera las distintas nacionalidades de los autores, excepto la mexicana.
+# 6. Recupera las distintas subcadenas de 5 caracteres de los nombres de los autores.
+# 7. Recupera nombre, país y teléfono de las editoriales que sean de España, México y Argentina.
+# 8. Recupera nombre, país y teléfono de las editoriales que no sean de México ni de España.
+# 9. Recupera nombre, país y teléfono de las editoriales cuyo nombre contenga la cadena 'Editores' o la cadena 'Grupo'.
+# 10. Recupera los distintos países de las editoriales.
+# 11. Recupera las distintas ladas (6 primeros caracteres) de los teléfonos de las editoriales, excepto para los países México y Argentina.
+#
+# 12. Recuera el título y año de publicación de los libros de los autores 1, 5 y 10.
+# 13. Recuera el título y año de publicación de los libros de las editorials 1 y 3, que tengan en su título la palabra 'los'.
+# 14. Recuera el título y año de publicación de los libros de los autores 1, 2 y 6 que estén publicados entre los años 1980 y 2010.
+# 15. Recupera el título y año de publicación de los libros que sean anteriores al año 2000 y no tengan editorial.
+# 16. Recupera las distintas décadas (3 primeros caracteres del año) de publicación de los libros.
+# --------------------------------------------------------------------
+# 04 - En la base del prestamos:
+# 1. Recupera el nombre, correo, teléfono y dirección de los clientes que tengan un teléfono.
+# 2. Recupera el nombre, correo, teléfono y dirección de los clientes cuyo correo termine en 'outlook.com' o en 'gmail.com'.
+# 3. Recupera las distintas ladas (3 primeros caracteres) de los teléfonos de los clientes, excepto para aquellos que su correo termine en 'gmail.com'
+# 4. Recupera todos los atributos de los préstamos con un monto mayor o igual a 50,000 MXN y una tasa de interés menor al 10%, concatenando el símbolo de pesos al monto.
+# 5. Recupera todos los atributos de los préstamos que vencen en el año 2026 y que hayan iniciado en el 2024.
+# 6. Recupera el id del cliente, el monto y la tasa de interés para los préstamos hechos en el 2025 con tasa de interés entre el 7% y el 10%.
+# 7. Recupera el año y mes, el monto y la tasa de interés de los préstamos con monto < 10000, con fecha de inicio entre 2024 y 2026.
+# 8. Recupera la fecha, monto e id del préstamo de los pagos hechos en efectivo en el 2026. Al monto concaténale el símbolo de $ al inicio y la cadena 'MXN' al final.
+# 9. Recupera la fecha, monto y método de los pagos hechos en los préstamos con ids 1, 3, 5, 6 entre enero y marzo del 2026. Al monto concaténale el símbolo de $ al inicio y la cadena 'MXN' al final.
+# 10. Recupera el año y mes, el monto y el método de los pagos entre 100 y 1000, excepto para los hechos en el año 2026. Al monto concaténale el símbolo de $ al inicio y la cadena 'MXN' al final
+# --------------------------------------------------------------------
+# 05 - En la base del catálogo de películas:
+# 1. Recupera los distintos géneros de las películas.
+# 2. Recupera el título y el género de las películas con duración entre 90 y 120 minutos, con clasificación 'AA', 'A', o 'C'.
+# 3. Recupera el título, la fecha de estreno, el género y la clasificación de las películas que tengan la palabra 'amor' en su título con fechas de estreno anteriores a 2020.
+# 4. Recupera el título, género, duración, clasificación y la fecha de estreno para las películas de 'Acción' o 'Aventura' estrenadas en junio o julio de cualquier año, con clasificaciones distintas a 'AA' y 'A'.
+# 5. Recupera el título, género, duración, clasificación y el director de las películas cuya duración supere las 2 horas, dirigidas por personas cuyo nombre empiece con 'J' o termine con 's', excluyendo el género 'Documental'.
+# 6. Recupera el título, género, duración, clasificación de películas 'B15' que duren entre 90 y 120 minutos, pero que no pertenezcan a los géneros 'Comedia' ni 'Musical'.
+# 7. Recupera el nombre y el nombre real de los actores nacidos en México o Estados Unidos entre 1970 y 1990 y cuyo nombre real contenga el string 'Pérez'.
+# 8. Recupera el nombre, el nombre real y el país de los actores de 'Reino Unido' o 'Francia' nacidos antes de 1970 que usen un nombre artístico (nombre real distinto al nombre de actor).
+# 9. Recupera el nombre y país de actrices (género 'M') cuyo nombre contenga al menos un espacio y no sean de Estados Unidos.
+# 10. Recupera todos los atributos de los actores que no tienen registrado su nombre real o su fecha de nacimiento, pero que sí tienen país asignado.
+# 11. Recupera todos los atributos de los actores nacidos después del año 2000 que pertenezcan al género 'Otro' o 'H', siempre que no sean de Canadá ni de Estados Unidos.
+# 12. Recupera los nombres de los distintos países de nacimiento de los actores.
+# 13. Recupera los distintos años de nacimiento de los actores.
+# 14. Recupera todos los personajes y salarios de la categoría 'Soporte' con salarios superiores a 1,000,000 USD.
+# 15. Recupera el id del actor, la categoría y el salario de los personajes que tengan 'Spiderman' o 'Superman' en su nombre.
+# 16. Recupera el personaje y la categoria de los personajes cuyo nombre inicia con una vocal.
+# ---------------------------------------------------------------------------------------------------
+# 06 - En la base de la gestión de empleados:
+# 1. Recupera el id, el nombre y el piso de los departamentos en los pisos 1 y 3, que no tengan en su nombre la palabra 'ventas'.
+# 2. Recupera el nombre, la descripción y la ubicación de los departamentos que tengan en su nombre la palabra 'finanzas'.
+# 3. Recupera el nombre, la descripción y la ubicación de los en los pisos 2 o 3 cuya descripción contengan la palabra 'logística' o 'mantenimiento'.
+# 4. Recupera la concatenación de (nombre, apellido paterno, apellido materno), la dirección y el teléfono de los empleados con teléfono que inicie en '464'.
+# 5. Recupera las distintas ladas (3 primeros caracteres del teléfono) que tienen los empleados.
+# 6. Recupera la concatenación de (nombre, apellido paterno, apellido materno), la dirección y el teléfono de los empleados cuyo apellido paterno empiece con 'G' o 'P', que tengan apellido materno registrado y cuyo teléfono empiece con '55' (CDMX).
+# 7. Recupera la concatenación de (nombre, apellido paterno, apellido materno), la dirección y el teléfono de los empleados que vivan en 'Avenida' o 'Calzada' pero que no tengan el número '100' en su dirección.
+# 8. Recupera la concatenación de (nombre, apellido paterno, apellido materno), la dirección y el teléfono de los  empleados cuyo nombre tenga exactamente 4 letras, su apellido paterno termine en 'ez' y tengan un apellido materno.
+# 9. Recupera todos los atributos de las asistencias de la primera quincena de marzo de 2026 donde la entrada fue después de las 09:15:00 pero antes de las 11:00:00.
+# 10. Recupera todos los atributos de las asistencias donde la salida fue después de las 22:00:00 o antes de las 06:00:00, excluyendo el mes de enero de todos los años.
+# 11. Recupera todos los atributos de las asistencias donde la salida ocurrió entre las 14:00:00 y las 16:00:00, en fechas que no sean del año 2025.
+# 12. Recupera el id de empleado, el id del departamento, la fecha de inicio, el puesto y el salario de los empleados de los departamentos con id 1, 3 y 5.
+# 13. Recupera el id de empleado, la fecha de inicio, el salario, y el id del departamento de los empleados que tengan el puesto de 'Vendedor'.
+# 14. Recupera todos los atributos de los puestos con salario entre 15,000 y 25,000 MXN que pertenezcan a los departamentos 1, 2 o 3 y que sigan vigentes (pue_fecha_fin es nulo).
+# 15. Recupera todos los atributos de los puestos que contengan 'Técnico' o 'Analista' en el nombre, iniciados antes de 2024 y que aún no terminen o terminen después de 2026.
+# 16. Recupera todos los atributos de los puestos con salarios mayores a 30,000 que terminaron en 2025, asegurando que la fecha de inicio no haya sido el mismo año.
+# 17. Recupera los distintos salarios de los puestos. Concaténales el símbolo de $ al inicio y la cadena 'MXN' al final.
+# ---------------------------------------------------------------------------------------------------
+# 07 - En la base de conferencias:
+# 1. Recupera todos los atributos de las carreras de la sede 'Salamanca' o 'Irapuato' o 'León' cuyo nombre contenga la palabra 'Ingeniería'.
+# 2. Recupera todos los atributos de las conferencias que inicien antes de las 11:00:00 con una duración mayor o igual a 2 horas.
+# 3. Recupera todos los atributos de las conferencias cuyo lugar tenga la palabra 'Auditorio' o 'Aula Magna' y el ponente no tenga el apellido 'García'.
+# 4. Recupera el nombre, el mes y la hora de las conferencias programadas para el 2026 en el 'Aula 101'.
+# 5. Recupera todos los atributos de las conferencias que mencionen 'IA', 'Web' o 'Redes' en su nombre y que duren menos de 90 minutos.
+# 6. Recupera todos los atributos de las conferencias dadas por 'Ing.' o 'Lic.' que se lleven a cabo después de las 14:00:00.
+# 7. Recupera la concatenación de (nombre, apellido paterno) y el id de la carrera para los estudiantes que tengan un espacio en su nombre y que no tengan apellido materno registrado.
+# 8. Recupera todos los atributos de las asistencias donde la hora de llegada fue después de las 10:15:00 para las conferencias con id 1, 3, 5, 7.
+# 9. Recupera todos los atributos de las asistencias de estudiantes que llegaron entre las 08:00:00 y las 08:30:00 a cualquier conferencia.
+# ---------------------------------------------------------------------------------------------------
+# 08 - En la base de la clínica:
+# 1. Recupera la concatenación de (nombre, apellido paterno, apellido materno), el correo y el télefono de los pacientes cuyos teléfonos inicien con '464' o '462', cuyo apellido paterno termine en 'ez' y que tengan apellido materno.
+# 2. Recupera los distintos apellidos paternos de los pacientes.
+# 3. Recupera la concatenación de (nombre, apellido paterno, apellido materno), el teléfono y los honorarios de los médicos que tengan especialidad en 'Dermatología' que cobren menos de $1000.00.
+# 4. Recupera la concatenación de (nombre, apellido paterno, apellido materno), el teléfono y los honorarios de los médicos que cobren menos o igual de $1000.00 y sean de especialidad 'Ginecología' o 'Urología' y tengan apellido paterno 'Lara'.
+# 5. Recupera todos los atributos de los medicamentos que tengan paracetamol en sus sustancias activas y que tengan dosis de '500 mg'.
+# 6. Recupera todos los atributos de los medicamentos cuyo nombre empiece con 'A', cuyas dosis no tengan '500 mg' o '1 g' y que en su presentación tengan 'tabletas'.
+# 7. Recupera todos los atributos de las citas que tengan en su resumen la palabra 'Dolor de cabeza', en su diagnóstico 'Colitis' y que sean del año 2026.
+# 8. Recupera todos los atributos de las citas que hayan ocurrido después de las 10.00h entre enero y marzo del 2026, cuyo diagnóstico incluya 'Covid'.
+# 9. Recupera el id del paciente,el id del médio y la fecha y hora de las citas para el año 2025 para los médicos con id 3, 4, y 5.
+# 10. Recupera el id del paciente, el id del médico y la fecha y hora de las citas para los años 2024 y 2025 para los pacientes con id 1, 3 y 5.
+# 11. Recupera todos los atributos de las citas que tengan en su resumen la palabra 'dolor' o 'inflamaión', que no tengan en su diagnóstico 'preventivo', para el año 2025.
+# 12. Recupera todos los atributos de las recetas que tengan en sus indicaciones la palabra 'ayunas' y en frecuencia 'c/24 h'.
+# 13. Recupera la dosis y la frecuencia de las recetas asociadas a las citas 1, 3 y 5, siempre que la dosis contenga la palabra 'tableta' o 'cucharada'.
+# 14. Recupera todos los atributos de las recetas que tengan en frecuencia la palabra 'semanal' y en dosis la palabra 'cápsula'.
+# ---------------------------------------------------------------------------------------------------
+# 09 - En la base de banco:
+# 1. Recupera todos los atributos de las sucursales que tengan 'Juárez' o 'Reforma' en su dirección, cuyo teléfono no empiece con '55'.
+# 2. Recupera todos los atributos de las sucursales cuyo nombre incluya 'Matriz', 'Principal' o 'Corporativo' y su dirección tenga más de 20 caracteres.
+# 3. Recupera la concatenación de (nombre, apellido paterno, apellido materno), la fecha de nacimiento, el teléfono y el rfc de los clientes nacidos antes de 1970 que utilicen dominios de correo '.mx' y tengan registrado su apellido materno.
+# 4. Recupera la concatenación de (nombre, apellido paterno, apellido materno), la fecha de nacimiento, el teléfono y el rfc de los clientes nacidos que no tienen RFC registrado o su teléfono empieza con '33', nacidos en la década de los 80s.
+# 5. Recupera la concatenación de (nombre, apellido paterno, apellido materno), la fecha de nacimiento, el teléfono, la dirección y el rfc de los clientes, cuyo nombre que empiecen con 'Ro', cuya dirección tenga 'Avenida' y cuyo apellido paterno termine en 'ez'.
+# 6. Recupera todos los atributos de las cuentas de tipo empresarial con saldo superior a $5,000,000.00 y fecha de apertura anterior a 2024.
+# 7. Recupera todos los atributos de las cuentas de tipo personal con saldo menor a $100.00, excluyendo las abiertas en el 2026.
+# 8. Recupera todos los atributos de las cuentas cuya clabe inicie con '123' con saldos entre $5,000.00 y $10,000.00 o entre $25,000.00 y $50,000.00, abiertas en los años 2023, 2024 o 2025.
+# 9. Recupera todos los atributos de las tarjetas con estado activa que vencen entre septiembre y diciembre de 2026.
+# 10. Recupera todos los atributos de las tarjetas que estén 'Bloqueada' o 'Apagada' cuyo número empiece con '4'  y tengan fecha de expiración posterior a mayo de 2026.
+# 11. Recupera todos los atributos de las tarjetas activas cuyo CVV no empiece con '0' y que no tengan fecha de vencimiento en el mes de diciembre de cualquier año.
+# 12. Recupera todos los atributos de las transferencias mayores a $50,000 realizadas por 'App' o 'Web' que hayan sido exitosas.
+# 13. Recupera todos los atributos de las transferencias que tengan en su concepto 'Renta', 'Luz' o 'Agua' que fueron rechazadas.
+# 14. Recupera todos los atributos de las transferencias menores a $500 realizadas en la última hora del día (23 a 24h).
+# 15. Recupera todos los atributos de las transferencias en 'Caja' que no tengan una referencia asignada o cuyo concepto sea 'Venta'.
+# 16. Recupera todos los atributos de los depósitos con conceptos que tengan la palabra 'Nómina', 'Sueldo' o 'Aguinaldo' realizados durante el año 2025.
+# 17. Recupera todos los atributos de los movimientos de exactamente $500, $1,000 o $2,000  realizados antes de las 09:00:00 en el 2025.
+# ---------------------------------------------------------------------------------------------------
+# 10 - En la base de tienda:
+# 1. Recupera todos los atributos de las categorías que inicien su nombre con 'Elect'tengan en su descripción la palabra 'hogar'.
+# 2. Recupera todos los atributos de los clientes sin teléfono que se registraron antes de 2023 y cuyo nombre tenga el apellido 'García'
+# 3. Recupera el nombre, el precio y el stock de los productos que cuesten entre $100 y $500, tengan menos de 10 unidades en stock y contengan la palabra "Kit" en su nombre.
+# 4. Recupera el nombre, descripción, stock y el precio de los productos con un costo superior a $1,000, con existencias iguales o menores a 5 piezas, excluyendo aquellos que tengan en su descripción la palabra "Premium".
+# 5. Recupera el nombre, descripción, stock y el precio de los productos cuya descripción mencione las palabras "vegano" o "natural" y que tengan un precio de venta inferior a $300.
+# 7. Recupera el nombre, descripción, stock y el precio de los productos que incluyan la palabra "Pro" en su nombre, cuenten con más de 100 piezas en stock y superen un precio de $5,000
+# 8. Recupera el id, la fecha/hora y el total de los pedidos que superen los $5,000 realizados durante marzo y abril de 2026.
+# 9. Recupera el id del producto, la cantidad de producto y el subtotal de los registros en el detalle de pedido donde se hayan adquirido más de 50 unidades de un solo producto con un subtotal mayor a 10,000 MXN.
+# 10. Recupera el id, el monto y la fecha/hora de los pagos realizados con el métod0 "Tarjeta" que superen los $1,000 y que no correspondan al año 2025.
+# 11. Recupera el id, el monto y la fecha/hora de los pagos que no se realizaron con tarjeta y cuya fecha sea posterior al 1 de enero de 2026.
+# 12. Recupera el id, el monto y el métod0 de pago de los pagos con un valor igual o menor a $100.00 realizadas durante el mes de diciembre de cualquier año.

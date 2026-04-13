@@ -145,7 +145,7 @@ CREATE TABLE IF NOT EXISTS restriccion_alimentaria(
               CONSTRAINT chk_con_peso CHECK (con_peso > 20), # min de peso
      con_estatura DECIMAL (3, 2) NOT NULL COMMENT 'se dan en metros con 2 decimales (p. ej. 1.73 m)'
                   DEFAULT 1.75 CONSTRAINT chk_con_estatura CHECK (con_estatura > 0.4), # estatura promedio por default, y debe ser mayor a 40 cm
-     con_imc DECIMAL(4,2) UNSIGNED NOT NULL COMMENT 'en kilogramos sobre metros cuadrados con 2 decimales (p.ej. 24.12 kg/m2)'
+     con_imc DECIMAL(4,2) NOT NULL COMMENT 'en kilogramos sobre metros cuadrados con 2 decimales (p.ej. 24.12 kg/m2)'
              CONSTRAINT chk_con_imc CHECK (con_imc > 0), # o puede ser negativo
      con_grasa DECIMAL(4,2) NOT NULL COMMENT ' porcentaje con 2 decimales de agua en el cuerpo del paciente'
                DEFAULT 20.5 CONSTRAINT chk_con_grasa CHECK (con_grasa >= 0), # %grasa promedio por default, y validar que sea mayor o igual a cero
