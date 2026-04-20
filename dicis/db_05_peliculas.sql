@@ -26,8 +26,8 @@
 #     2. Inserta 3 actores en cada película, de preferencia que sean de distintos países.
 #     3. Inserta los registros correspondientes en la tabla elenco para ligar los actores con sus películas
 
-CREATE DATABASE IF NOT EXISTS catalo_peliculas;
-USE catalo_peliculas;
+CREATE DATABASE IF NOT EXISTS catalogo_peliculas;
+USE catalogo_peliculas;
 
 CREATE TABLE IF NOT EXISTS pelicula (
     pel_id INT AUTO_INCREMENT NOT NULL ,

@@ -601,3 +601,33 @@ SELECT DISTINCT SUBSTR(con_telefono, 1, 3) AS lada,
                 con_nombre AS nombre
 FROM contacto
 WHERE nombre LIKE '%ez'; # ¡ERROR!
+
+# Con fechas
+SELECT SUBSTR(cit_fecha, 1, 4) AS anio,
+		SUBSTR(cit_fecha, 6, 2) AS mes,
+		SUBSTR(cit_fecha, 9, 2) AS dia
+	FROM cita;
+# Extrae los componentes de las fechas de forma separada
+# Usando WHERE
+SELECT SUBSTR(cit_fecha, 1, 4) AS anio,
+		SUBSTR(cit_fecha, 6, 2) AS mes,
+		SUBSTR(cit_fecha, 9, 2) AS dia
+	FROM cita
+    WHERE SUBSTR(cit_fecha, 6, 2) = '03';
+# Citas para el mes de marzo de cualquier año
+
+SELECT SUBSTR(cit_fecha, 1, 4) AS anio,
+		SUBSTR(cit_fecha, 6, 2) AS mes,
+		SUBSTR(cit_fecha, 9, 2) AS dia
+	FROM cita
+    WHERE SUBSTR(cit_fecha, 1, 4) = '2026'
+		AND SUBSTR(cit_fecha, 6, 2) = '03';
+# Citas para el mes de marzo de 2026
+
+
+SELECT SUBSTR(cit_fecha, 1, 4) AS anio,
+		SUBSTR(cit_fecha, 6, 2) AS mes,
+		SUBSTR(cit_fecha, 9, 2) AS dia
+	FROM cita
+    WHERE SUBSTR(cit_fecha, 6, 2) > '03';
+# Citas posteriores a marzo de cualquier año

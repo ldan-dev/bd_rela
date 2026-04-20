@@ -50,6 +50,7 @@
 # de las llaves foráneas).
 
 # insertar datos en conctacto
+USE agenda;
 
 INSERT INTO contacto(con_nombre, con_telefono, con_direccion, con_correo) VALUES
                     ('Raúl Uriel','4771234567','Yeso 224, estrella','ru.s@ugto.mx');

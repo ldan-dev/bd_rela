@@ -17,17 +17,61 @@
 
 # +++++++++++ SELECT sencillo +++++++++++
 #     --------------------------------------------------------------------
+
+USE carreras;
+
 #         02 - En la base de las carreras:
 # 1. Recupera todos los atributos de las carreras de las divisiones DICIS, DICIVA y DECEA.
+SELECT *
+    FROM carrera
+    WHERE (car_division in ('DICIS', 'DICIVA', 'DECEA'));
+
+
 # 2. Recupera todos los atributos de las carreras de la división DICIS con sede 'Salamanca'.
-# 4. Recupera todos los atributos de las carreras que contengan la palabra 'Sistemas' en su nombre, solo para las divisiones que inicien con DI.
+SELECT *
+    FROM carrera
+    WHERE (car_division = 'DICIS' AND car_sede = 'Salamanca');
+
+# 3. Recupera todos los atributos de las carreras que contengan la palabra 'Sistemas' en su nombre, solo para las divisiones que inicien con DI.
+SELECT *
+    FROM carrera
+    WHERE (car_nombre LIKE '%Sistemas%' AND car_division LIKE 'DI%');
+
+
 # 4. Recupera todos los atributos de las carreras que NO lleven en su nombre la palabra 'Ingeniería' de las divisiones DICIS y DICIVA.
+SELECT *
+    FROM carrera
+    WHERE (car_nombre NOT LIKE '%Ingeniería%' AND car_division IN ('DICIS', 'DICIVA') );
+
+
 # 5. Recupera el nombre, abreviatura y división de las carreras que inicien su abreviatura con 'LI' y tengan sede en Guanajuato.
+SELECT car_nombre, car_abrv, car_division
+    FROM carrera
+    WHERE (car_abrv LIKE 'LI%' AND car_sede = 'Guanajuato');
+
 # 6. Recupera los nombres de las distintas divisiones de la universidad.
+SELECT DISTINCT car_division
+    FROM carrera;
+
 # 7. Recupera los nombres de las distintas divisiones y sedes de la universidad.
+SELECT DISTINCT car_division, car_sede
+    FROM carrera;
+
 # 8. Recupera la concatenación de (nombre, apellido paterno, apellido materno) y el correo de los estudiantes de la carrera con id 3 que tengan correo con terminación 'ugto.mx'.
+SELECT CONCAT(est_nombre, ' ', est_ap_pat, ' ', est_ap_mat ) AS full_name, est_correo
+    FROM estudiante
+    WHERE (est_car_id = 3 AND est_correo LIKE '%ugto.mx');
+
 # 9. Recupera la concatenación de (nombre, apellido paterno, apellido materno) y el correo de los estudiantes de las carreras de 1 a 5, que tengan correo que NO termine en 'ugto.mx'.
+SELECT CONCAT(est_nombre, ' ', est_ap_pat, ' ', est_ap_mat ) AS full_name, est_correo
+    FROM estudiante
+    WHERE ((est_car_id BETWEEN 1 AND 5) AND (est_correo NOT LIKE '%ugto.mx'));
+
 # 10. Recupera la concatenación de (nombre, apellido paterno, apellido materno), el semestre y el id de la carrera de los estudiantes de semestres 3, 5 y 9 de las carreras con id 2 y 4.
+SELECT CONCAT(est_nombre, ' ', est_ap_pat, ' ', est_ap_mat ) AS full_name, est_semestre, est_car_id
+    FROM estudiante
+    WHERE (est_semestre IN (3,5,9) AND est_car_id IN (2,4) );
+
 # 11. Recupera todos los atributos de los estudiantes con apellido paterno 'Pérez' de las carreras con id 1, 3 y 5, de semestres 2, 4 y 6.
 # 12. Recupera los distintos años de ingreso de los estudiantes.
 # 13. Recupera los distintos nombres de los estudiantes que tengan apellido paterno o materno que terminen en 'ez'.
