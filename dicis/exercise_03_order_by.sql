@@ -41,11 +41,28 @@ SELECT CONCAT(est_nombre, ' ', est_ap_pat, ' ', est_ap_pat) full_name, est_semes
 
 
 # 5. Recupera todos los datos de 5 carreras de una sede específica (selecciónala tú), ordenadas por su abreviatura de forma descendente, iniciando desde la posición 2.
+SELECT *
+    FROM carrera
+    WHERE (car_sede='Irapuato-Salamanca')
+    ORDER BY car_abrv DESC
+    LIMIT 2, 5;
 
 
 # 6. Recupera todos los datos de los 12 estudiantes con los promedios más bajos, considerando los ingresos más antiguos.
-#
+SELECT *
+    FROM estudiante
+    ORDER BY est_anio_ingreso, est_promedio_gral
+    LIMIT 12;
+
+
 # 7. Recupera todos los datos de 15 estudiantes que ingresaron en el año 2022, organizados por apellido paterno, materno y nombre de forma ascendente.
+SELECT *
+    FROM estudiante
+    WHERE (est_anio_ingreso = 2022)
+    ORDER BY est_ap_pat, est_ap_mat, est_nombre
+    LIMIT 15;
+
+
 # --------------------------------------------------------------------
 # 03 - En la base del catálogo de libreria:
 #

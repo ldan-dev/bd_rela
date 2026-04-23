@@ -1,0 +1,297 @@
+-- Carrera: Licenciatura en Ingeniería de Datos e Inteligencia Artificial
+-- CURSO: Bases de datos relacionales
+-- SEMESTRE: 2026 Enero-Junio
+-- PROFESOR: DR. Juan Carlos Gómez Carranza
+-- AUTOR: Aviña Neri Leonardo Daniel
+-- FECHA: 4/23/26
+-- DESCRIPCIÓN: ejercicios sobre funciones agregadas, count, max, min, de fechas...
+
+# +++++++++++ Funciones básicas +++++++++++
+# --------------------------------------------------------------------
+# 01 - En la base de la agenda:
+USE agenda;
+# 1. Recupera el promedio de la longitud de los nombres, redondeado a dos decimales, de contactos cuyo correo tenga más de 15 caracteres y su teléfono no empiece con '55' ni termine en '0'.
+
+SELECT ROUND(AVG(con_nombre), 2) AS prom
+FROM contacto
+WHERE ( CHAR_LENGTH(con_correo) > 15 && con_telefono NOT LIKE '55%' && con_telefono NOT LIKE '%0');
+
+# 2. Recupera cuántas citas únicas por lugar existen donde el nombre del lugar sea más largo que 10 caracteres y la cita ocurra entre enero y junio de 2025.
+SELECT COUNT(DISTINCT cit_lugar) AS conteo
+FROM cita
+WHERE ( CHAR_LENGTH(cit_lugar) > 10 && cit_fecha BETWEEN '2025-01-01' AND '2025-06-31');
+
+# 3. Recupera la concatenación de nombre y teléfono, concatenados con un '***' entre cadenas, reemplazando los espacios del nombre por asteriscos,
+# de contactos con dominio '@gmail.com' y teléfonos que tengan el dígito '9' en cualquier posición.
+SELECT CONCAT_WS('***' , REPLACE(con_nombre, ' ', '*') , con_telefono) AS nueva_col
+FROM contacto
+WHERE (con_correo LIKE '%@gmail.com' AND con_telefono LIKE '%9%' );
+
+# 4. Recupera la longitud máxima de la dirección de los contactos cuyo nombre empiece con 'A' y su correo contenga al menos dos puntos ('.').
+SELECT MAX(CHAR_LENGTH(con_direccion)) AS max_len
+FROM contacto
+WHERE (con_nombre LIKE 'A%' AND con_correo LIKE '%.%');
+
+# 5. Recupera la suma de las longitudes de los correos de contactos cuyo nombre empiece y termine con la misma letra y tengan dirección registrada.
+SELECT SUM(CHAR_LENGTH(con_correo))
+FROM contacto
+WHERE ( SUBSTR(con_nombre,1,1) = SUBSTR( REVERSE(con_nombre),1 ,1) );
+
+# SELECT *
+# FROM contacto
+# WHERE ( SUBSTR(con_nombre,1,1) =  SUBSTR( REVERSE(con_nombre),1 ,1) );
+
+# 6. Recupera el nombre en mayúsculas y el correo reemplazando 'gmail' por 'servidor', de contactos cuyo teléfono tenga la lada '442' y el nombre contenga 3 o más espacios.
+SELECT UPPER(con_nombre) nombre,
+       REPLACE(con_correo, 'gmail', 'servidor') correo
+FROM contacto
+WHERE (con_telefono LIKE '442%' AND ( CHAR_LENGTH(con_nombre) - CHAR_LENGTH(REPLACE(con_nombre, ' ', '')) ) >= 3 );
+
+# SELECT con_nombre,
+#        REPLACE(con_nombre, ' ', '') sin_espacio,
+#        CHAR_LENGTH(con_nombre) - CHAR_LENGTH(REPLACE(con_nombre, ' ', '')) diferencia
+# FROM contacto
+# ORDER BY diferencia DESC ;
+
+# 7. Recupera cuántos contactos tienen un correo con una longitud que es exactamente el doble de la longitud de su teléfono.
+#
+# 8. Recupera el nombre completo y la dirección en mayúsculas de contactos cuyo teléfono contenga tres veces el número '7' y su correo sea '@gmail.com'.
+#
+# 9. Recupera el nombre del día y la hora de las primeras 10 citas programadas para el año actual, ordenadas por fecha de forma ascendente.
+#
+# 10. Recupera cuántos días faltan o han pasado desde hoy hasta la fecha de las citas en la 'Plaza Cibeles, Irapuato', para citas de este mes.
+#
+# 11. Recupera cuántas citas se realizaron en fin de semana ('Saturday', 'Sunday') y que hayan iniciado después de las 10:00:00.
+#
+# 12. Recupera el nombre del mes y el año de las citas donde el lugar contenga 'Salamanca' y la cita se haya registrado para una fecha posterior a la actual.
+#
+# 13. Recupera la hora máxima y la hora mínima de las citas programadas para la próxima semana.
+#
+# 14. Recupera cuántas citas únicas por lugar existen para la semana actual del año.
+#
+# 15. Recupera el lugar de la cita y la diferencia en días entre la fecha de la cita y el primer día de ese año (usando CONCAT para armar la fecha 'YYYY-01-01').
+# --------------------------------------------------------------------
+# 02 - En la base de las carreras:
+# 1. Recupera el año de ingreso y el promedio general restando 0.5 puntos (simulando una penalización) de los estudiantes cuyo apellido paterno, al ser invertido, empiece con 'A' o 'E'.
+#
+# 2. Recupera el número de estudiantes que tienen un apellido materno registrado (no nulo), cuyo correo tenga una longitud superior a 20 caracteres y se encuentren entre el semestre 5 y 8.
+#
+# 3. Recupera una cadena que diga "Carrera: [Nombre] - División: [División]" (concatenando) en mayúsculas de aquellas carreras donde el nombre de la sede empiece y termine con la misma letra.
+#
+# 4. Recupera el promedio de promedios, redondeado a dos decimales, de los estudiantes que ingresaron hace más de 5 años respecto al año actual, usando DATEDIFF (suponiendo una fecha de ingreso al 1 de enero).
+#
+# 5. Recupera el nombre del estudiante en minúsculas y la longitud de su correo para aquellos que lleven más de 10 semestres inscritos y cuyo nombre contenga la letra 'x' o 'z'.
+#
+# 6. Recupera la suma total de los promedios de los estudiantes que están en un semestre par y cuyo año de ingreso sea menor al año actual - 2 años.
+#
+# 7. Recupera el nombre de la carrera reemplazando la palabra 'Ingeniería' por 'Ing.' y mostrando su abreviatura invertida, para registros de la sede 'Salamanca' que tengan una abreviatura de más de 4 letras.
+#
+# 8. Recupera cuántas sedes distintas existen en la tabla carrera cuya longitud de nombre sea mayor a 10 caracteres y pertenezcan a las divisiones 'DCEA' o 'DICIS'.
+#
+# 9. Recupera el nombre completo en mayúsculas (concatenado) de los estudiantes cuyo promedio sea superior al promedio estático de 8.5 y que tengan un apellido paterno que empiece con 'S' pero no termine con 'z'.
+#
+# 10. Recupera el promedio general más alto y el más bajo, formateados a un decimal, de los estudiantes que ingresaron antes del año 2024 y cuyo correo no pertenece al dominio '@gmail.com'.
+# --------------------------------------------------------------------
+# 03 - En la base del catálogo de libreria:
+# 1. Recupera el promedio de la longitud de los nombres de autores cuya nacionalidad no sea 'Mexicana' y que tengan la letra 'r' en su nombre al menos dos veces.
+#
+# 2. Recupera el nombre en mayúsculas y la nacionalidad invertida de los autores cuyo nombre empiece con 'A' o 'E' y tenga una longitud total par.
+#
+# 3. Recupera cuántas nacionalidades distintas existen donde el nombre del autor contenga el título 'Dr.' y su longitud (del nombre del autor) sea superior a 15 caracteres.
+#
+# 4. Recupera la longitud máxima del nombre de las editoriales cuyo país tenga exactamente 6 letras y el teléfono no contenga el dígito '0'.
+#
+# 5. Recupera el título del libro en mayúsculas y el año de publicación restando 10 años, para libros publicados después del año 2000 con títulos de más de 30 caracteres.
+#
+# 6. Recupera el total de libros cuyo título contenga la palabra 'Amor' o 'Misterio' y hayan sido publicados en un año bisiesto (divisibles por 4).
+#
+# 7. Recupera el año de publicación promedio, redondeado a cero decimales, de los libros cuyo título empiece con 'El' o 'La' y termine con la letra 's'.
+#
+# 8. Recupera una cadena que diga "Publicado el: [Mes]" (usando MONTHNAME) y el año, de los libros publicados hace más de 20 años respecto al año actual.
+#
+# 9. Recupera la suma total de caracteres de todos los títulos de libros publicados entre 1990 y 2010 que incluyan la palabra 'Historia'.
+#
+# 10. Recupera el total de autores cuya nacionalidad sea 'Estadounidense' y su nombre contenga exactamente un punto (ej. iniciales).
+# --------------------------------------------------------------------
+# 04 - En la base del prestamos:
+# 1. Recupera el nombre en mayúsculas y el correo reemplazando '.com' por '.mx', para clientes cuya dirección contenga la palabra 'Avenida' y su nombre sea mayor a 15 caracteres.
+#
+# 2. Recupera el promedio de la tasa de interés, de préstamos que iniciaron en el año actual y cuyo monto es superior a $50,000 MXN.
+#
+# 3. Recupera la diferencia de días (latencia) entre la fecha de inicio y vencimiento para préstamos que vencen en el mes de 'December' con una tasa mayor al 10%.
+#
+# 4. Recupera el monto máximo de préstamos cuya fecha de inicio haya sido un 'Monday' o 'Friday' y el interés sea el valor por defecto (5.00).
+#
+# 5. Recupera una nueva fecha de vencimiento sumando 6 meses a los préstamos que vencen este mes, siempre que el monto sea menor a $5,000 MXN.
+#
+# 6. Recupera la suma de montos de préstamos que iniciaron en la primera semana del año (semana 1) 2026 y tienen un interés entero.
+#
+# 7. Recupera el año y nombre del mes de inicio concatenados de préstamos cuyo vencimiento sea posterior al año 2027 y el monto sea un número par.
+#
+# 8. Recupera el interés proyectado (Monto * Tasa / 100) redondeado a dos decimales para préstamos que vencen en menos de 30 días desde hoy.
+#
+# 9. Recupera el monto del pago formateado a moneda y el nombre del día en que se realizó, para pagos hechos con 'Tarjeta' que no fueron en domingo.
+#
+# 10. Recupera el monto mínimo y máximo de los pagos realizados en el último trimestre del año 2025.
+#
+# 11. Recupera el promedio de pagos realizados en la semana 52 de cualquier año, redondeado entero.
+#
+# --------------------------------------------------------------------
+# 05 - En la base del catálogo de películas:
+#
+# 1. Recupera el conteo de películas cuyo mes de fecha de estreno corresponde al mes actual.
+#
+# 2. Recupera el promedio de duración en horas, redondeado a dos decimales, de las películas de 'Acción' cuya clasificación no sea 'D' y cuyo título contenga más de 10 caracteres.
+#
+# 3. Recupera el título en mayúsculas y la fecha de estreno proyectada (sumando 6 meses con DATE_ADD) para películas dirigidas por alguien cuyo nombre empiece con 'S' y estrenadas en un lunes.
+#
+# 4. Recupera cuántos géneros distintos existen para películas con una duración superior a las 2 horas y cuya sinopsis mencione la palabra 'historia' (sin importar mayúsculas).
+#
+# 5. Recupera el nombre del mes de estreno y la semana del año para películas de 'Drama' donde el título tenga una longitud par y el director no tenga la cadena 'Smith'.
+#
+# 6. Recupera la longitud máxima del nombre real de actores de género 'M' (Mujer) cuya nacionalidad sea 'México' o 'España' y que hayan nacido antes de 1985.
+#
+# 7. Recupera el nombre artístico en minúsculas y la edad aproximada en años de actores cuyo nombre real sea diferente al artístico.
+#
+# 8. Recupera cuántos países únicos hay registrados para actores cuyo nombre termina en 'A' y que nacieron en un fin de semana (Saturday o Sunday).
+#
+# 9. Recupera la suma de la longitud de todos los nombres artísticos de actores cuyo nombre artístico contenga el título 'Jr.' y su fecha de nacimiento sea anterior a 1990.
+#
+# 10. Recupera el salario promedio, formateado a dos decimales y con separadores de miles, de los personajes de categoría 'Protagónico' cuyo salario sea superior a 1,000,000 USD.
+#
+# 11. Recupera el personaje en mayúsculas y el salario con un incremento del 15% para aquellos roles de 'Soporte' cuyo nombre de personaje empiece con 'M'.
+#
+# 12. Recupera la suma total de salarios de los personajes de categoría 'Extra' donde el nombre del personaje tenga más de 15 caracteres y el salario sea un múltiplo exacto de 1,000.
+#
+# 13. Recupera el personaje reemplazando cualquier mención de 'Dr.' por 'Doctor' y el salario redondeado a la unidad más cercana, para salarios entre 50,000 y 500,000 USD.
+#
+# 14. Recupera cuántos personajes de 'Soporte' tienen nombres de longitud impar.
+# --------------------------------------------------------------------
+# 06 - En la base de la gestión de empleados:
+#
+# 1. Recupera el total las entradas registradas después de las 09:00:00 en días que no sean fin de semana del año actual
+#
+# 2. Recupera el promedio de horas trabajadas (diferencia entre salida y entrada) de las asistencias que ocurrieron en la semana 10 del año 2026.
+#
+# 3. Recupera el nombre del mes en mayúsculas y la hora de entrada de registros donde la entrada fue antes de las 07:30:00 y la salida después de las 18:00:00.
+#
+# 4. Recupera la hora de entrada más tardía (máxima) de las asistencias registradas en un 'Friday' que hayan tenido una duración menor a 5 horas.
+#
+# 5. Recupera cuántos días únicos de asistencia existen donde la salida se registró después de las 20:00:00
+#
+# 6. Recupera el año y el número de semana de asistencias donde la hora de salida sea nula o la diferencia de tiempo sea exactamente de 8 horas.
+#
+# 7. Recupera el total de horas (solo las horas) de entrada (valor numérico) de los registros que caen en un 'Tuesday' y pertenecen al año 2025.
+#
+# 8. Recupera el salario promedio mensual, redondeado a dos decimales, de los puestos que contienen la palabra 'Sistemas' y no tienen una fecha de fin definida.
+#
+# 9. Recupera el nombre del puesto en minúsculas y el salario formateado con un incremento del 12% para aquellos que iniciaron hace más de 500 días
+#
+# 10. Recupera la suma de salarios de los puestos cuyo nombre empiece con 'Auxiliar' o 'Asistente' y su salario sea un número par.
+#
+# 11. Recupera el nombre del puesto reemplazando 'Jefe' por 'Líder' y mostrando la fecha de inicio sumándole 1 año.
+#
+# 12. Recupera cuántos nombres de puestos únicos existen que hayan iniciado en el primer semestre de 2026 y cuyo salario sea inferior a $15,000 MXN.
+#
+# --------------------------------------------------------------------
+# 07 - En la base de conferencias:
+#
+# 1. Recupera el promedio de la hora de inicio, redondeado a un entero, para conferencias cuya duración sea superior a 1.5 horas y que ocurran en un 'Auditorio' o 'Aula'.
+#
+# 2. Recupera el nombre del ponente en mayúsculas y su longitud, de aquellos cuya conferencia es en un 'Friday' y el nombre del evento contiene la palabra 'Tecnología'.
+#
+# 3. Recupera cuántos lugares distintos tienen programadas conferencias que inician antes de las 10:00:00 y cuya fecha es posterior a la fecha actual.
+#
+# 4. Recupera la duración máxima registrada para conferencias que se llevan a cabo en un 'Monday' y cuyo nombre de ponente contiene un punto (ej. 'Dr.').
+#
+# 5. Recupera la suma total de las horas (valor numérico) de las conferencias programadas para el mes de 'April' cuya duración mínima sea de 30 minutos.
+#
+# 6. Recupera el total de asistencias donde la hora de llegada fue registrada exactamente (00:00 en minutos y segundos).
+#
+# 7. Recupera el promedio de la hora de llegada (solo el valor de la hora) para registros realizados durante la mañana (antes de las 12:00:00).
+#
+# 8. Recupera la hora de llegada restándole 10 minutos para aquellos que llegaron entre las 09:00:00 y las 11:00:00.
+#
+# 9. Recupera la hora de llegada máxima (la más tardía) de los registros que ocurrieron antes de las 12:00:00.
+# --------------------------------------------------------------------
+# 08 - En la base de la clínica:
+#
+# 1. Recupera el promedio de honorarios, redondeado a dos decimales, de médicos con especialidad 'Cardiología' o 'Neurología' cuyo nombre empiece con 'A' y tenga más de 12 caracteres.
+#
+# 2. Recupera el nombre completo concatenado y la especialidad en mayúsculas, de médicos cuyos honorarios más el 16% de IVA superen los $1,000 MXN.
+#
+# 3. Recupera la diferencia entre el honorario máximo y mínimo de especialistas en 'Medicina Interna' cuyos correos electrónicos no sean de dominio '@gmail.com'.
+#
+# 4. Recupera cuántas especialidades distintas tienen médicos con teléfonos que inician con '55' y cuyos honorarios están en el rango de $600 a $1,200 MXN.
+#
+# 5. Recupera cuántos medicamentos contienen 'Ciprofloxacino' o 'Levofloxacino' en sus sustancias activas y su presentación sea 'Tabletas' o 'Cápsulas'.
+#
+# 6. Recupera el nombre del medicamento y la presentación, de aquellos cuya sustancia activa incluya 'Paracetamol' o 'Ibuprofeno' y el nombre tenga más de 10 caracteres.
+#
+# 7. Recupera la longitud máxima de la cadena de sustancias activas para medicamentos que no contienen 'mg' en su descripción de dosis y son de presentación 'Suspensión'.
+#
+# 8. Recupera el promedio de la hora de las citas (solo la hora), de registros realizados en el mes de 'March' cuyo diagnóstico contenga 'Colitis' o 'Gastritis'.
+#
+# 9. Recupera cuántas citas se programaron en un 'Monday' o 'Friday' que iniciaron después de las 14:00:00 y antes de las 18:00:00.
+#
+# 10. Recupera el diagnóstico en mayúsculas y la fecha de la cita sumando 14 días, para citas del año actual con resumen de más de 20 caracteres.
+#
+# 11. Recupera la diferencia en días entre hoy y las citas cuyo diagnóstico mencione 'glucosa', 'prediabetes' o 'resistencia'.
+#
+# 12. Recupera cuántas frecuencias de administración distintas existen en recetas donde la dosis contenga 'ml' y las indicaciones mencionen 'ayunas'.
+#
+# 13. Recupera la dosis y las indicaciones concatenadas, convirtiendo todo a minúsculas, para recetas cuya frecuencia incluya la palabra 'horas' y tenga longitud > 10.
+#
+# --------------------------------------------------------------------
+# 09 - En la base de banco:
+#
+# 1. Recupera el promedio del saldo, redondeado a dos decimales, de las cuentas 'Empresarial' abiertas en lunes o viernes antes del año 2020.
+#
+# 2. Recupera la suma total de saldos de cuentas abiertas hace más de 365 días (usando DATEDIFF) que tengan un saldo entre $10,000 y $100,000 MXN.
+#
+# 3. Recupera la CLABE y el tipo de cuenta en mayúsculas de aquellas abiertas en un fin de semana con saldo mayor a cero.
+#
+# 4. Recupera las tarjetas en estado 'Activa' que expiran en los próximos 6 meses (usando DATE_ADD) y cuyo número de tarjeta termine en '0'.
+#
+# 5. Recupera el mínimo de la fecha de expiración para tarjetas cuyo CVV contenga el número '7' y su estado no sea 'Vencida' ni 'Bloqueada'.
+#
+# 6. Recupera el monto máximo de transferencia, formateado a moneda con dos decimales, realizado vía 'App' con estado 'Exitosa' durante las horas de la madrugada (00:00 a 05:00).
+#
+# 7. Recupera el concepto en minúsculas y la fecha de la transferencia de aquellas enviadas por 'Web' donde el concepto tenga más de 20 caracteres.
+#
+# 8. Recupera la suma de montos de transferencias cuya referencia sea nula o contenga la palabra 'prueba' y hayan ocurrido en el año 2025.
+#
+# 9. Recupera cuántas transferencias fueron 'Rechazada' en un día que no fuera fin de semana y cuyo monto sea superior al promedio estructural de $5,000.
+#
+# 10. Recupera el promedio de monto de movimientos de tipo 'Retiro' cuyo concepto contenga 'ATM' y ocurrieron después de las 22:00 horas.
+#
+# 11. Recupera la longitud máxima del concepto para movimientos de tipo 'Depósito' realizados en un 'Wednesday' con montos que terminen en .50 centavos.
+#
+# --------------------------------------------------------------------
+# 10 - En la base de tienda:
+#
+# 1. Recupera el número de categorías cuyo nombre tenga más de 10 caracteres y su descripción contenga términos como 'salud' o 'bienestar'.
+#
+# 2. Recupera la longitud máxima del nombre de las categorías que no tienen descripción registrada (IS NULL) o cuya descripción sea muy breve (menos de 20 caracteres).
+#
+# 3. Recupera el precio promedio redondeado de los productos cuyo nombre incluya 'Suplemento' y tengan un stock inferior a 50 unidades.
+#
+# 4. Recupera cuántos precios distintos existen para productos cuyo stock sea un número par y su nombre tenga una longitud superior a 15 caracteres.
+#
+# 5. Recupera la suma del valor total del inventario (precio * stock) para productos que contengan la palabra 'Omega' o 'Magnesio' en su descripción.
+#
+# 6. Recupera el número de pedidos realizados en el mes de 'April' del año 2025 cuyo total sea superior a $5,000 MXN.
+#
+# 7. Recupera el monto máximo de pedido registrado en un 'Monday' o 'Wednesday' después de las 18:00 horas.
+#
+# 8. Recupera el total de ventas neto restando un 10% (descuento) para pedidos cuya fecha sea anterior a 30 días respecto a hoy.
+#
+# 9. Recupera la suma de todos los pagos realizados con 'Tarjeta' durante los fines de semana (Sábado o Domingo).
+#
+# 10. Recupera el monto del pago formateado a moneda, con 2 decimales, además con el prefijo 'MXN: ' para transferencias realizadas en las últimas 2 horas de marzo de cualquier año.
+#
+# 11. Recupera la fecha de pago sumándole 5 días para pagos en 'Efectivo' menores a $500.
+#
+# 12. Recupera la suma los subtotales de aquellos detalles que incluyan más de 10 piezas y cuyo subtotal sea inferior a $2,000.
+#
+# 13. Recupera el subtotal mínimo para registros donde la cantidad sea 1 o 2 y el subtotal sea un número par.
