@@ -7,14 +7,6 @@
 # DESCRIPCIÓN: DB DE a 
 
 
-# fk_(tabla_actual)_(tabla_apuntada)
-# CONSTRAINT chk_ CHECK ()
-
-# PK's:
-# Regla 1: Combinación de INT's si es posible
-# Regla 2: Agregar otro atributo si es necesario
-# Regla 3: Si incluye datos no numéricos, mejor crear columna id
-
 # +++++++++++ SELECT sencillo +++++++++++
 #     --------------------------------------------------------------------
 
@@ -75,7 +67,7 @@ SELECT CONCAT(est_nombre, ' ', est_ap_pat, ' ', est_ap_mat ) AS full_name, est_s
 # 11. Recupera todos los atributos de los estudiantes con apellido paterno 'Pérez' de las carreras con id 1, 3 y 5, de semestres 2, 4 y 6.
 SELECT *
     FROM estudiante
-    WHERE (est_ap_pat = 'Pérez' AND est_car_id IN (1,3.5) AND est_semestre IN (2,4,6) );
+    WHERE (est_ap_pat = 'Pérez' AND est_car_id IN (1,3,5) AND est_semestre IN (2,4,6) );
 
 # 12. Recupera los distintos años de ingreso de los estudiantes.
 SELECT DISTINCT est_anio_ingreso FROM estudiante;
@@ -160,7 +152,7 @@ SELECT li_titulo, li_anio_publicacion
 # 13. Recupera el título y año de publicación de los libros de las editorials 1 y 3, que tengan en su título la palabra 'los'.
 SELECT li_titulo, li_anio_publicacion
     FROM libro
-    WHERE (li_id IN (1,3) AND li_titulo LIKE '%los%');
+    WHERE (li_editorial_id IN (1,3) AND li_titulo LIKE '%los%');
 
 
 # 14. Recuera el título y año de publicación de los libros de los autores 1, 2 y 6 que estén publicados entre los años 1980 y 2010.
@@ -202,24 +194,72 @@ SELECT DISTINCT SUBSTR(cli_telefono, 1, 3) AS lada
     WHERE (cli_correo NOT LIKE '%@gmail.com');
 
 # 4. Recupera todos los atributos de los préstamos con un monto mayor o igual a 50,000 MXN y una tasa de interés menor al 10%, concatenando el símbolo de pesos al monto.
-SELECT pre_id,
+SELECT pre_id AS id,
        CONCAT('$ ',pre_monto) AS monto,
        pre_tasa_interes AS tasa,
        pre_fecha_inicio AS fecha_inicio,
        pre_fecha_vencimiento AS fecha_vencimiento,
        pre_cli_id AS cliente_id
-
     FROM prestamo
     WHERE (pre_monto >= 50000 AND pre_tasa_interes < 10);
 
 # 5. Recupera todos los atributos de los préstamos que vencen en el año 2026 y que hayan iniciado en el 2024.
+SELECT *
+    FROM prestamo
+    WHERE ( pre_fecha_inicio LIKE '2024%' AND pre_fecha_vencimiento LIKE '2026%');
+#     WHERE ( YEAR(pre_fecha_inicio) = 2024 AND YEAR(pre_fecha_vencimiento) = 2026);
+
 # 6. Recupera el id del cliente, el monto y la tasa de interés para los préstamos hechos en el 2025 con tasa de interés entre el 7% y el 10%.
+SELECT pre_cli_id,
+       pre_monto,
+       pre_tasa_interes
+    FROM prestamo
+WHERE (YEAR(pre_fecha_inicio) = 2025 AND pre_tasa_interes BETWEEN 7.00 AND 10.00);
+
+
 # 7. Recupera el año y mes, el monto y la tasa de interés de los préstamos con monto < 10000, con fecha de inicio entre 2024 y 2026.
+# SELECT YEAR(pre_fecha_inicio) AS año,
+#        MONTH(pre_fecha_inicio) AS mes,
+#        pre_tasa_interes AS tasa
+#     FROM prestamo
+#     WHERE (pre_monto < 10000 AND YEAR(pre_fecha_inicio) BETWEEN 2024 AND 2026);
+
+SELECT SUBSTR(pre_fecha_inicio, 1, 4) AS año,
+       SUBSTR(pre_fecha_inicio, 6, 2) AS mes,
+       pre_tasa_interes AS tasa
+    FROM prestamo
+    WHERE (pre_monto < 10000 AND SUBSTR(pre_fecha_inicio,1,4) BETWEEN 2024 AND 2026);
+
 # 8. Recupera la fecha, monto e id del préstamo de los pagos hechos en efectivo en el 2026. Al monto concaténale el símbolo de $ al inicio y la cadena 'MXN' al final.
-# 9. Recupera la fecha, monto y método de los pagos hechos en los préstamos con ids 1, 3, 5, 6 entre enero y marzo del 2026. Al monto concaténale el símbolo de $ al inicio y la cadena 'MXN' al final.
-# 10. Recupera el año y mes, el monto y el método de los pagos entre 100 y 1000, excepto para los hechos en el año 2026. Al monto concaténale el símbolo de $ al inicio y la cadena 'MXN' al final
+SELECT pag_fecha AS fecha,
+       CONCAT('$ ', pag_monto, ' MXN') AS monto,
+       pag_pre_id AS prestamo_id
+    FROM pago
+    WHERE (pag_metodo = 'Efectivo' AND pag_fecha LIKE '2026%');
+
+
+# 9. Recupera la fecha, monto y métod0 de los pagos hechos en los préstamos con ids 1, 3, 5, 6 entre enero y marzo del 2026. Al monto concaténale el símbolo de $ al inicio y la cadena 'MXN' al final.
+SELECT pag_fecha,
+       CONCAT('$ ', pag_monto, ' MXN') AS monto,
+       pag_metodo
+    FROM pago
+    WHERE (pag_pre_id IN (1,3,5,6) AND pag_fecha BETWEEN '2026-01-1' AND '2026-03-31' );
+
+
+# 10. Recupera el año y mes, el monto y el métod0 de los pagos entre 100 y 1000, excepto para los hechos en el año 2026.
+# Al monto concaténale el símbolo de $ al inicio y la cadena 'MXN' al final
+SELECT SUBSTR(pag_fecha, 1, 4) AS año,
+       SUBSTR(pag_fecha, 6, 2) AS mes,
+       CONCAT('$ ', pag_monto, ' MXN') AS monto,
+       pag_metodo
+    FROM pago
+    WHERE (pag_monto BETWEEN 100 AND 1000 AND pag_fecha NOT LIKE '2026%');
+
+
 # --------------------------------------------------------------------
 # 05 - En la base del catálogo de películas:
+USE catalogo_peliculas;
+
 # 1. Recupera los distintos géneros de las películas.
 # 2. Recupera el título y el género de las películas con duración entre 90 y 120 minutos, con clasificación 'AA', 'A', o 'C'.
 # 3. Recupera el título, la fecha de estreno, el género y la clasificación de las películas que tengan la palabra 'amor' en su título con fechas de estreno anteriores a 2020.
@@ -236,6 +276,7 @@ SELECT pre_id,
 # 14. Recupera todos los personajes y salarios de la categoría 'Soporte' con salarios superiores a 1,000,000 USD.
 # 15. Recupera el id del actor, la categoría y el salario de los personajes que tengan 'Spiderman' o 'Superman' en su nombre.
 # 16. Recupera el personaje y la categoria de los personajes cuyo nombre inicia con una vocal.
+
 # ---------------------------------------------------------------------------------------------------
 # 06 - En la base de la gestión de empleados:
 # 1. Recupera el id, el nombre y el piso de los departamentos en los pisos 1 y 3, que no tengan en su nombre la palabra 'ventas'.
