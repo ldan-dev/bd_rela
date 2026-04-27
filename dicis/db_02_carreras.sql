@@ -54,9 +54,9 @@ CREATE TABLE IF NOT EXISTS estudiante(
 );
 
 # Ejemplo de inserción:
-INSERT INTO carrera (car_nombre, car_abrv, car_division, car_sede)
-	VALUES ('Licenciatura en Ingeniería en Sistemas Computacionales',
-			'LISC', 'DICIS', 'Salamanca');
+# INSERT INTO carrera (car_nombre, car_abrv, car_division, car_sede)
+# 	VALUES ('Licenciatura en Ingeniería en Sistemas Computacionales',
+# 			'LISC', 'DICIS', 'Salamanca');
 
 # -----------
 # - COMMENT -
@@ -82,9 +82,9 @@ SELECT * FROM estudiante;
 # se le de un valor al momento de hacer INSERT.
 
 # p. ej.
-INSERT INTO estudiante(est_nombre, est_ap_pat, est_ap_mat, est_correo,
-							est_anio_ingreso, est_car_id)
-	VALUES ('Juan', 'Hernández', 'Camarena', 'jhc@gmail.com', 2026, 1);
+# INSERT INTO estudiante(est_nombre, est_ap_pat, est_ap_mat, est_correo,
+# 							est_anio_ingreso, est_car_id)
+# 	VALUES ('Juan', 'Hernández', 'Camarena', 'jhc@gmail.com', 2026, 1);
 # No se está dando el semestre, ni el promedio general, por tanto se
 # asignan los valores por default (1 para semestre, 0.00 para promedio)
 #
@@ -150,18 +150,18 @@ INSERT INTO estudiante(est_nombre, est_ap_pat, est_ap_mat, est_correo,
 # chk_semestre obliga a que el valor dado para el semestre esté
 # entre 1 y 18 --> Si no se cumple ¡error! # [3819] Check constraint 'estudiante_chk_1' is violated.
 # p. ej.:
-INSERT INTO estudiante(est_nombre, est_ap_pat, est_ap_mat, est_correo, est_semestre,
-							est_anio_ingreso, est_promedio_gral, est_car_id)
-	VALUES ('Ana', 'Hidalgo', 'Medina', 'aim@ugto.mx', 20, 2024, 8.50, 1);
+# INSERT INTO estudiante(est_nombre, est_ap_pat, est_ap_mat, est_correo, est_semestre,
+# 							est_anio_ingreso, est_promedio_gral, est_car_id)
+# 	VALUES ('Ana', 'Hidalgo', 'Medina', 'aim@ugto.mx', 20, 2024, 8.50, 1);
 # --> El semestre es > 18
 
 # chk_prom  obliga a que el valor dado para el promedio esté
 # entre 0 y 10
 # [3819] Check constraint 'chk_prom' is violated.
 # p. ej.:
-INSERT INTO estudiante(est_nombre, est_ap_pat, est_ap_mat, est_correo, est_semestre,
-							est_anio_ingreso, est_promedio_gral, est_car_id)
-	VALUES ('Ana', 'Hidalgo', 'Medina', 'aim@ugto.mx', 5, 2024, 18.50, 1);
+# INSERT INTO estudiante(est_nombre, est_ap_pat, est_ap_mat, est_correo, est_semestre,
+# 							est_anio_ingreso, est_promedio_gral, est_car_id)
+# 	VALUES ('Ana', 'Hidalgo', 'Medina', 'aim@ugto.mx', 5, 2024, 18.50, 1);
 
 
 # -----------------
@@ -478,17 +478,25 @@ INSERT INTO estudiante(est_nombre, est_ap_pat, est_ap_mat, est_correo, est_semes
 #	con los requerimientos (usuario/cliente). Tener cuidado
 #	de cómo se definen.
 
+SELECT * FROM estudiante;
+SELECT COUNT(*) FROM carrera;
+SELECT COUNT(*) FROM estudiante;
+SELECT * FROM carrera;
+
+# DROP DATABASE carreras;
+
 -- Inserción de 50 carreras
 INSERT INTO carrera (car_nombre, car_abrv, car_division, car_sede) VALUES
+('Ingeniería de Datos e IA', 'LIDIA', 'DICIS', 'Salamanca'),
 ('Ingeniería Mecatrónica', 'IMT', 'DICIS', 'Salamanca'),
 ('Ingeniería Eléctrica', 'IE', 'DICIS', 'Salamanca'),
 ('Ingeniería en Comunicaciones y Electrónica', 'ICE', 'DICIS', 'Salamanca'),
 ('Ingeniería Mecánica', 'IM', 'DICIS', 'Salamanca'),
 ('Ingeniería de Software', 'IS', 'DICIS', 'Salamanca'),
 ('Licenciatura en Administración', 'LA', 'DCEA', 'Guanajuato'),
-('Licenciatura en Contador Público', 'LCP', 'DCEA', 'Guanajuato'),
+('Licenciatura en Contador Público', 'LC', 'DCEA', 'Guanajuato'),
 ('Licenciatura en Economía', 'LE', 'DCEA', 'Guanajuato'),
-('Licenciatura en Calidad y Productividad', 'LCP', 'DCEA', 'Guanajuato'),
+('Licenciatura en Calidad y Productividad', 'LCYP', 'DCEA', 'Guanajuato'),
 ('Licenciatura en Derecho', 'LD', 'DDPG', 'Guanajuato'),
 ('Licenciatura en Administración Pública', 'LAP', 'DDPG', 'Guanajuato'),
 ('Licenciatura en Ciencia Política', 'LCP', 'DDPG', 'Guanajuato'),
@@ -530,6 +538,8 @@ INSERT INTO carrera (car_nombre, car_abrv, car_division, car_sede) VALUES
 ('Licenciatura en Letras Españolas', 'LLE', 'DCSH', 'Guanajuato'),
 ('Licenciatura en Turismo', 'LTUR', 'DCEA', 'Guanajuato');
 
+# SELECT DISTINCT car_id FROM carrera ORDER BY car_id;
+
 -- Inserción de 200 estudiantes
 INSERT INTO estudiante (est_nombre, est_ap_pat, est_ap_mat, est_correo, est_semestre, est_anio_ingreso, est_promedio_gral, est_car_id) VALUES
 ('Carlos', 'Gonzalez', 'Perez', 'c.gonzalez@ugto.mx', 3, 2023, 8.5, 1),
@@ -538,7 +548,7 @@ INSERT INTO estudiante (est_nombre, est_ap_pat, est_ap_mat, est_correo, est_seme
 ('Maria', 'Rodriguez', 'Fernandez', 'm.rodriguez@ugto.mx', 7, 2021, 9.3, 2),
 ('Jose', 'Gomez', 'Diaz', 'j.gomez@ugto.mx', 2, 2023, 8.2, 3),
 ('Laura', 'Sanchez', 'Ruiz', 'l.sanchez@ugto.mx', 4, 2022, 8.9, 3),
-('Javier', 'Perez', 'Alvarez', 'j.perez@ugto.mx', 6, 2021, 9.0, 4),
+('Javier', 'Perez', 'Alvarez', 'ja.perez@ugto.mx', 6, 2021, 9.0, 4),
 ('Sofia', 'Torres', 'Romero', 's.torres@ugto.mx', 8, 2020, 9.5, 4),
 ('David', 'Ramirez', 'Suarez', 'd.ramirez@ugto.mx', 1, 2024, 8.7, 5),
 ('Elena', 'Flores', 'Morales', 'e.flores@ugto.mx', 3, 2023, 9.2, 5),

@@ -73,33 +73,145 @@ SELECT CONCAT(est_nombre, ' ', est_ap_pat, ' ', est_ap_mat ) AS full_name, est_s
     WHERE (est_semestre IN (3,5,9) AND est_car_id IN (2,4) );
 
 # 11. Recupera todos los atributos de los estudiantes con apellido paterno 'Pérez' de las carreras con id 1, 3 y 5, de semestres 2, 4 y 6.
+SELECT *
+    FROM estudiante
+    WHERE (est_ap_pat = 'Pérez' AND est_car_id IN (1,3.5) AND est_semestre IN (2,4,6) );
+
 # 12. Recupera los distintos años de ingreso de los estudiantes.
+SELECT DISTINCT est_anio_ingreso FROM estudiante;
+
 # 13. Recupera los distintos nombres de los estudiantes que tengan apellido paterno o materno que terminen en 'ez'.
+SELECT DISTINCT est_nombre #, est_ap_pat, est_ap_mat
+    FROM estudiante
+    WHERE (est_ap_pat LIKE '%ez' OR est_ap_mat LIKE '%ez');
+
 # --------------------------------------------------------------------
 # 03 - En la base del catálogo de libreria:
+USE libreria;
+
 # 1. Recupera todos los atributos de los autores de nacionalidades mexicana, chilena y argentina.
+SELECT *
+    FROM autor
+    WHERE (aut_nacionalidad IN ('México', 'Chile', 'Argentina') );
+
+
 # 2. Recupera todos los atributos de los autores de nacionalidad mexicana cuyo nombre inicie con 'j' y termine con 'ez'
+SELECT *
+    FROM autor
+    WHERE (aut_nacionalidad = 'México' AND aut_nombre LIKE 'J%' AND aut_nombre LIKE '%ez');
+
+
 # 3. Recupera todos los atributos de los autores cuya nacionalidad termine con 'ana' y cuyo nombre termine con 'ez'
+SELECT *
+    FROM autor
+    WHERE aut_nacionalidad LIKE '%ana' AND aut_nombre LIKE '%ez';
+
+
 # 4. Recupera las distintas nacionalidades de los autores.
+SELECT DISTINCT aut_nacionalidad
+    FROM autor;
+
+
 # 5. Recupera las distintas nacionalidades de los autores, excepto la mexicana.
+SELECT DISTINCT aut_nacionalidad
+    FROM autor
+    WHERE aut_nacionalidad != 'México';
+
+
 # 6. Recupera las distintas subcadenas de 5 caracteres de los nombres de los autores.
+SELECT DISTINCT SUBSTR(aut_nacionalidad, 1, 5)
+    FROM autor;
+
+
 # 7. Recupera nombre, país y teléfono de las editoriales que sean de España, México y Argentina.
+SELECT ed_nombre, ed_pais, ed_telefono
+    FROM editorial
+    WHERE (ed_pais IN ('España', 'México', 'Argentina'));
+
+
 # 8. Recupera nombre, país y teléfono de las editoriales que no sean de México ni de España.
+SELECT ed_nombre, ed_pais, ed_telefono
+    FROM editorial
+    WHERE (ed_pais NOT IN ('España', 'México'));
+
+
 # 9. Recupera nombre, país y teléfono de las editoriales cuyo nombre contenga la cadena 'Editores' o la cadena 'Grupo'.
+SELECT ed_nombre, ed_pais, ed_telefono
+    FROM editorial
+    WHERE (ed_nombre LIKE '%Editores%' OR ed_nombre LIKE '%Grupo%');
+
+
 # 10. Recupera los distintos países de las editoriales.
+SELECT DISTINCT ed_pais
+    FROM editorial;
+
 # 11. Recupera las distintas ladas (6 primeros caracteres) de los teléfonos de las editoriales, excepto para los países México y Argentina.
-#
+SELECT DISTINCT SUBSTR(ed_telefono, 1, 6)
+    FROM editorial
+    WHERE (ed_pais NOT IN ('México', 'Argentina'));
+
+
 # 12. Recuera el título y año de publicación de los libros de los autores 1, 5 y 10.
-# 13. Recuera el título y año de publicación de los libros de las editorials 1 y 3, que tengan en su título la palabra 'los'.
+SELECT li_titulo, li_anio_publicacion
+    FROM libro
+    WHERE (li_id IN (1,5,10));
+
+
+# 13. Recupera el título y año de publicación de los libros de las editorials 1 y 3, que tengan en su título la palabra 'los'.
+SELECT li_titulo, li_anio_publicacion
+    FROM libro
+    WHERE (li_id IN (1,3) AND li_titulo LIKE '%los%');
+
+
 # 14. Recuera el título y año de publicación de los libros de los autores 1, 2 y 6 que estén publicados entre los años 1980 y 2010.
+SELECT li_titulo, li_anio_publicacion
+    FROM libro
+    WHERE (li_id IN (1,2,6) AND li_anio_publicacion BETWEEN 1980 AND 2010);
+
+
 # 15. Recupera el título y año de publicación de los libros que sean anteriores al año 2000 y no tengan editorial.
+SELECT li_titulo, li_anio_publicacion
+    FROM libro
+    WHERE (li_anio_publicacion < 2000 AND li_editorial_id IS NULL );
+
+
 # 16. Recupera las distintas décadas (3 primeros caracteres del año) de publicación de los libros.
+SELECT DISTINCT SUBSTR(li_anio_publicacion, 1, 3) AS decadas
+    FROM libro;
+
+
 # --------------------------------------------------------------------
 # 04 - En la base del prestamos:
+USE prestamos;
+
 # 1. Recupera el nombre, correo, teléfono y dirección de los clientes que tengan un teléfono.
+SELECT cli_nombre, cli_correo, cli_telefono, cli_direccion
+    FROM cliente
+    WHERE (cli_telefono IS NOT NULL );
+
+
 # 2. Recupera el nombre, correo, teléfono y dirección de los clientes cuyo correo termine en 'outlook.com' o en 'gmail.com'.
+SELECT cli_nombre, cli_correo, cli_telefono, cli_direccion
+    FROM cliente
+    WHERE (cli_correo LIKE '%outlook.com' OR cli_correo LIKE '%gmail.com');
+
+
 # 3. Recupera las distintas ladas (3 primeros caracteres) de los teléfonos de los clientes, excepto para aquellos que su correo termine en 'gmail.com'
+SELECT DISTINCT SUBSTR(cli_telefono, 1, 3) AS lada
+    FROM cliente
+    WHERE (cli_correo NOT LIKE '%@gmail.com');
+
 # 4. Recupera todos los atributos de los préstamos con un monto mayor o igual a 50,000 MXN y una tasa de interés menor al 10%, concatenando el símbolo de pesos al monto.
+SELECT pre_id,
+       CONCAT('$ ',pre_monto) AS monto,
+       pre_tasa_interes AS tasa,
+       pre_fecha_inicio AS fecha_inicio,
+       pre_fecha_vencimiento AS fecha_vencimiento,
+       pre_cli_id AS cliente_id
+
+    FROM prestamo
+    WHERE (pre_monto >= 50000 AND pre_tasa_interes < 10);
+
 # 5. Recupera todos los atributos de los préstamos que vencen en el año 2026 y que hayan iniciado en el 2024.
 # 6. Recupera el id del cliente, el monto y la tasa de interés para los préstamos hechos en el 2025 con tasa de interés entre el 7% y el 10%.
 # 7. Recupera el año y mes, el monto y la tasa de interés de los préstamos con monto < 10000, con fecha de inicio entre 2024 y 2026.

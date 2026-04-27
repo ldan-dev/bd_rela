@@ -111,6 +111,8 @@ INSERT INTO pago (pag_fecha, pag_monto, pag_metodo, pag_pre_id) VALUES
 
 # 3.
 
+
+
 SELECT *
 FROM cliente;
 
