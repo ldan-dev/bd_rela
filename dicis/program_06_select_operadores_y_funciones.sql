@@ -542,13 +542,13 @@ SELECT act_fecha_nacimiento AS fecha,
 # Resta la cantidad exp de unidades de tiempo a date
 
 SELECT act_fecha_nacimiento AS fecha,
+        # Agrega 1 año a la fecha
 		DATE_ADD(act_fecha_nacimiento, INTERVAL 1 YEAR) AS nuevo_1,
 
-        # Agrega 1 año a la fecha
+        # Resta 3 semanas a la fecha
         DATE_SUB(act_fecha_nacimiento, INTERVAL 3 WEEK) AS nuevo_2,
 
-        # Resta 3 semanas a la fecha
+        # Agrega 2 años y 4 meses a la fecha
         DATE_ADD(act_fecha_nacimiento, INTERVAL '2-4' YEAR_MONTH) AS nuevo_3
 
-        # Agrega 2 años y 4 meses a la fecha
 	FROM actor;

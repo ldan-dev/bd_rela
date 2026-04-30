@@ -261,6 +261,9 @@ SELECT SUBSTR(pag_fecha, 1, 4) AS año,
 USE catalogo_peliculas;
 
 # 1. Recupera los distintos géneros de las películas.
+
+
+
 # 2. Recupera el título y el género de las películas con duración entre 90 y 120 minutos, con clasificación 'AA', 'A', o 'C'.
 # 3. Recupera el título, la fecha de estreno, el género y la clasificación de las películas que tengan la palabra 'amor' en su título con fechas de estreno anteriores a 2020.
 # 4. Recupera el título, género, duración, clasificación y la fecha de estreno para las películas de 'Acción' o 'Aventura' estrenadas en junio o julio de cualquier año, con clasificaciones distintas a 'AA' y 'A'.
