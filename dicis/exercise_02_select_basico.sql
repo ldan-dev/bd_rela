@@ -261,24 +261,122 @@ SELECT SUBSTR(pag_fecha, 1, 4) AS año,
 USE catalogo_peliculas;
 
 # 1. Recupera los distintos géneros de las películas.
+SELECT DISTINCT pel_genero
+    FROM pelicula;
 
-
+SELECT * FROM pelicula;
 
 # 2. Recupera el título y el género de las películas con duración entre 90 y 120 minutos, con clasificación 'AA', 'A', o 'C'.
+SELECT pel_titulo,
+       pel_genero
+    FROM pelicula
+    WHERE ((pel_duracion BETWEEN '01:30:00' AND '02:00:00') AND pel_clasificacion IN ('AA','A','C'));
+
 # 3. Recupera el título, la fecha de estreno, el género y la clasificación de las películas que tengan la palabra 'amor' en su título con fechas de estreno anteriores a 2020.
-# 4. Recupera el título, género, duración, clasificación y la fecha de estreno para las películas de 'Acción' o 'Aventura' estrenadas en junio o julio de cualquier año, con clasificaciones distintas a 'AA' y 'A'.
-# 5. Recupera el título, género, duración, clasificación y el director de las películas cuya duración supere las 2 horas, dirigidas por personas cuyo nombre empiece con 'J' o termine con 's', excluyendo el género 'Documental'.
+SELECT pel_titulo,
+       pel_fecha_estreno,
+       pel_genero,
+       pel_clasificacion
+    FROM pelicula
+    WHERE (pel_titulo LIKE '%amor%' AND YEAR(pel_fecha_estreno) < 2020);
+#     WHERE (pel_titulo LIKE '%amor%' AND pel_fecha_estreno < '2020:01:01');
+
+
+# 4. Recupera el título, género, duración, clasificación y la fecha de estreno para las películas de 'Acción' o 'Aventura' estrenadas en junio o
+# julio de cualquier año, con clasificaciones distintas a 'AA' y 'A'.
+SELECT pel_titulo,
+       pel_genero,
+       pel_duracion,
+       pel_clasificacion,
+       pel_fecha_estreno
+    FROM pelicula
+    WHERE ( pel_genero IN ('Acción', 'Aventura') AND ( MONTH(pel_fecha_estreno) IN (6,7) ) AND pel_clasificacion NOT IN ('AA','A') );
+#     WHERE ( pel_genero IN ('Acción', 'Aventura') AND (pel_fecha_estreno LIKE '____-06-__' OR pel_fecha_estreno LIKE '____-07-__' ) AND pel_clasificacion NOT IN ('AA','A') );
+
+
+# 5. Recupera el título, género, duración, clasificación y el director de las películas cuya duración supere las 2 horas,
+# dirigidas por personas cuyo nombre empiece con 'J' o termine con 's', excluyendo el género 'Documental'.
+SELECT pel_titulo,
+       pel_genero,
+       pel_duracion,
+       pel_clasificacion,
+       pel_director
+    FROM pelicula
+#     WHERE (pel_duracion > '02:00:00' AND (pel_director LIKE 'J%' OR pel_director LIKE '%s') AND pel_genero !='Documental' ); #### correcta
+    WHERE (pel_duracion > '02:00:00' AND pel_director LIKE 'J%' OR pel_director LIKE '%s' AND pel_genero !='Documental' );
+# cual de las 2 es correcta?
+
+
 # 6. Recupera el título, género, duración, clasificación de películas 'B15' que duren entre 90 y 120 minutos, pero que no pertenezcan a los géneros 'Comedia' ni 'Musical'.
+SELECT pel_titulo,
+       pel_genero,
+       pel_duracion,
+       pel_clasificacion
+    FROM pelicula
+    WHERE (pel_clasificacion='B15' AND (pel_duracion BETWEEN '01:30:00' AND '02:00:00') AND pel_genero NOT IN ('Comedia', 'Musical') );
+
+
 # 7. Recupera el nombre y el nombre real de los actores nacidos en México o Estados Unidos entre 1970 y 1990 y cuyo nombre real contenga el string 'Pérez'.
+SELECT act_nombre,
+       act_nombre_real
+    FROM actor
+    WHERE (act_pais='México' OR act_pais='Estados Unidos' AND (YEAR(act_fecha_nacimiento) BETWEEN 1970 AND 1990) AND act_nombre_real LIKE '%Pérez%');
+
+
 # 8. Recupera el nombre, el nombre real y el país de los actores de 'Reino Unido' o 'Francia' nacidos antes de 1970 que usen un nombre artístico (nombre real distinto al nombre de actor).
+SELECT act_nombre,
+       act_nombre_real,
+       act_pais
+    FROM actor
+    WHERE (act_pais IN ('Reino Unido', 'Francia') AND YEAR(act_fecha_nacimiento) < 1970 AND act_nombre!=act_nombre_real );
+
+
 # 9. Recupera el nombre y país de actrices (género 'M') cuyo nombre contenga al menos un espacio y no sean de Estados Unidos.
+SELECT act_nombre,
+       act_pais
+    FROM actor
+    WHERE (act_genero='M' AND act_nombre LIKE '% %' AND act_pais!='Estados Unidos');
+
+
 # 10. Recupera todos los atributos de los actores que no tienen registrado su nombre real o su fecha de nacimiento, pero que sí tienen país asignado.
+SELECT *
+    FROM actor
+    WHERE ( (act_nombre_real IS NULL OR act_fecha_nacimiento IS NULL) AND act_pais IS NOT NULL );
+
+
 # 11. Recupera todos los atributos de los actores nacidos después del año 2000 que pertenezcan al género 'Otro' o 'H', siempre que no sean de Canadá ni de Estados Unidos.
+SELECT *
+    FROM actor
+    WHERE (YEAR(act_fecha_nacimiento) > 2000 AND act_genero IN ('Otro','H') AND act_pais NOT IN ('Canadá', 'Estados Unidos'));
+
+
 # 12. Recupera los nombres de los distintos países de nacimiento de los actores.
+SELECT DISTINCT act_pais
+    FROM actor;
+
 # 13. Recupera los distintos años de nacimiento de los actores.
+# SELECT DISTINCT SUBSTR(act_fecha_nacimiento, 1, 4)
+SELECT DISTINCT YEAR(act_fecha_nacimiento)
+    FROM actor;
+
 # 14. Recupera todos los personajes y salarios de la categoría 'Soporte' con salarios superiores a 1,000,000 USD.
+SELECT *
+    FROM elenco
+    WHERE (ele_categoria='Soporte' AND ele_salario > 1000000 );
+
 # 15. Recupera el id del actor, la categoría y el salario de los personajes que tengan 'Spiderman' o 'Superman' en su nombre.
+SELECT ele_act_id,
+       ele_categoria,
+       ele_salario
+    FROM elenco
+    WHERE ( ele_personaje LIKE '%Spiderman%' OR ele_personaje LIKE '%Superman%');
+
 # 16. Recupera el personaje y la categoria de los personajes cuyo nombre inicia con una vocal.
+SELECT ele_personaje,
+       ele_categoria
+    FROM elenco
+    WHERE ( LOWER(SUBSTR(ele_personaje, 1,1)) IN ('a','e','i','o','u') );
+
 
 # ---------------------------------------------------------------------------------------------------
 # 06 - En la base de la gestión de empleados:
