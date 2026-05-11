@@ -380,23 +380,130 @@ SELECT ele_personaje,
 
 # ---------------------------------------------------------------------------------------------------
 # 06 - En la base de la gestión de empleados:
+USE gestion_empleados;
+
 # 1. Recupera el id, el nombre y el piso de los departamentos en los pisos 1 y 3, que no tengan en su nombre la palabra 'ventas'.
+SELECT dep_id,
+       dep_nombre,
+       dep_ubicacion
+    FROM departamento
+    WHERE (dep_ubicacion IN ('Piso 1', 'Piso 3') AND dep_nombre NOT LIKE '%ventas%' );
+
+
 # 2. Recupera el nombre, la descripción y la ubicación de los departamentos que tengan en su nombre la palabra 'finanzas'.
+SELECT dep_nombre,
+       dep_descripcion,
+       dep_ubicacion
+    FROM departamento
+    WHERE (dep_nombre LIKE '%finanzas%');
+
+
 # 3. Recupera el nombre, la descripción y la ubicación de los en los pisos 2 o 3 cuya descripción contengan la palabra 'logística' o 'mantenimiento'.
+SELECT dep_nombre,
+       dep_descripcion,
+       dep_ubicacion
+    FROM departamento
+    WHERE (dep_ubicacion IN ('Piso 1', 'Piso 2') AND (dep_descripcion LIKE '%logística%' OR dep_descripcion LIKE '%mantenimiento%') );
+
+
 # 4. Recupera la concatenación de (nombre, apellido paterno, apellido materno), la dirección y el teléfono de los empleados con teléfono que inicie en '464'.
+SELECT CONCAT_WS(' ', emp_nombre, emp_ap_pat, emp_ap_mat) AS full_name,
+       emp_direccion,
+       emp_telefono
+    FROM empleado
+    WHERE (emp_telefono LIKE '464%');
+
+
 # 5. Recupera las distintas ladas (3 primeros caracteres del teléfono) que tienen los empleados.
-# 6. Recupera la concatenación de (nombre, apellido paterno, apellido materno), la dirección y el teléfono de los empleados cuyo apellido paterno empiece con 'G' o 'P', que tengan apellido materno registrado y cuyo teléfono empiece con '55' (CDMX).
-# 7. Recupera la concatenación de (nombre, apellido paterno, apellido materno), la dirección y el teléfono de los empleados que vivan en 'Avenida' o 'Calzada' pero que no tengan el número '100' en su dirección.
-# 8. Recupera la concatenación de (nombre, apellido paterno, apellido materno), la dirección y el teléfono de los  empleados cuyo nombre tenga exactamente 4 letras, su apellido paterno termine en 'ez' y tengan un apellido materno.
+SELECT DISTINCT SUBSTR(emp_telefono, 1, 3) AS lada
+    FROM empleado;
+
+
+# 6. Recupera la concatenación de (nombre, apellido paterno, apellido materno), la dirección y el teléfono de los empleados cuyo
+# apellido paterno empiece con 'G' o 'P', que tengan apellido materno registrado y cuyo teléfono empiece con '55' (CDMX).
+SELECT CONCAT_WS(' ', emp_nombre, emp_ap_pat, emp_ap_mat) AS full_name,
+       emp_direccion,
+       emp_telefono
+    FROM empleado
+    WHERE ( (emp_ap_pat LIKE 'G%' OR emp_ap_pat LIKE 'P%') AND emp_ap_mat IS NOT NULL AND emp_telefono LIKE '55%');
+
+
+# 7. Recupera la concatenación de (nombre, apellido paterno, apellido materno), la dirección y el teléfono de los empleados que vivan en 'Avenida' o 'Calzada' pero
+# que no tengan el número '100' en su dirección.
+SELECT CONCAT_WS(' ', emp_nombre, emp_ap_pat, emp_ap_mat) AS full_name,
+       emp_direccion,
+       emp_telefono
+    FROM empleado
+    WHERE ((emp_direccion LIKE '%Avenida%' OR emp_direccion LIKE '%Calzada%') AND emp_direccion NOT LIKE '%100%' );
+
+
+# 8. Recupera la concatenación de (nombre, apellido paterno, apellido materno), la dirección y el teléfono de los  empleados cuyo nombre tenga exactamente 4 letras,
+# su apellido paterno termine en 'ez' y tengan un apellido materno.
+SELECT CONCAT_WS(' ', emp_nombre, emp_ap_pat, emp_ap_mat) AS full_name,
+       emp_direccion,
+       emp_telefono
+    FROM empleado
+    WHERE ( CHAR_LENGTH(emp_nombre) = 4 AND emp_ap_pat LIKE '%ez' AND emp_ap_mat IS NOT NULL );
+
+
 # 9. Recupera todos los atributos de las asistencias de la primera quincena de marzo de 2026 donde la entrada fue después de las 09:15:00 pero antes de las 11:00:00.
+SELECT *
+    FROM asistencia
+    WHERE ((asi_fecha BETWEEN '2026-03-01' AND '2026-03-15') AND asi_hora_entrada BETWEEN '09:15:00' AND '11:00:00');
+
+
 # 10. Recupera todos los atributos de las asistencias donde la salida fue después de las 22:00:00 o antes de las 06:00:00, excluyendo el mes de enero de todos los años.
+SELECT *
+    FROM asistencia
+    WHERE ((asi_hora_salida > '22:00:00' OR asi_hora_salida < '06:00:00') AND MONTH(asi_fecha) != 1 );
+
+
 # 11. Recupera todos los atributos de las asistencias donde la salida ocurrió entre las 14:00:00 y las 16:00:00, en fechas que no sean del año 2025.
+SELECT *
+    FROM asistencia
+    WHERE (asi_hora_salida BETWEEN '14:00:00' AND '16:00:00' AND YEAR(asi_fecha) != 2025 );
+
+
 # 12. Recupera el id de empleado, el id del departamento, la fecha de inicio, el puesto y el salario de los empleados de los departamentos con id 1, 3 y 5.
+SELECT pue_emp_id,
+       pue_dep_id,
+       pue_fecha_inicio,
+       pue_nombre,
+       pue_salario
+    FROM puesto
+    WHERE (pue_dep_id IN (1,3,5) );
+
+
 # 13. Recupera el id de empleado, la fecha de inicio, el salario, y el id del departamento de los empleados que tengan el puesto de 'Vendedor'.
+SELECT pue_emp_id,
+       pue_fecha_inicio,
+       pue_salario,
+       pue_dep_id
+    FROM puesto
+    WHERE (pue_nombre = 'Vendedor');
+
+
 # 14. Recupera todos los atributos de los puestos con salario entre 15,000 y 25,000 MXN que pertenezcan a los departamentos 1, 2 o 3 y que sigan vigentes (pue_fecha_fin es nulo).
+SELECT *
+    FROM puesto
+    WHERE (pue_salario BETWEEN 15000 AND 25000 AND pue_dep_id IN (1, 2, 3) AND pue_fecha_fin IS NULL );
+
+
 # 15. Recupera todos los atributos de los puestos que contengan 'Técnico' o 'Analista' en el nombre, iniciados antes de 2024 y que aún no terminen o terminen después de 2026.
+SELECT *
+    FROM puesto
+    WHERE ( (pue_nombre LIKE '%Técnico%' OR pue_nombre LIKE '%Analista%') AND YEAR(pue_fecha_inicio) < 2024 AND (pue_fecha_fin IS NULL OR YEAR(pue_fecha_fin) = 2026) );
+
 # 16. Recupera todos los atributos de los puestos con salarios mayores a 30,000 que terminaron en 2025, asegurando que la fecha de inicio no haya sido el mismo año.
+SELECT *
+    FROM puesto
+    WHERE (pue_salario > 30000 AND YEAR(pue_fecha_fin) = 2025 AND YEAR(pue_fecha_inicio) != YEAR(pue_fecha_fin) );
+
 # 17. Recupera los distintos salarios de los puestos. Concaténales el símbolo de $ al inicio y la cadena 'MXN' al final.
+SELECT DISTINCT CONCAT('$ ', pue_salario, ' MXN')
+    FROM puesto;
+
+
 # ---------------------------------------------------------------------------------------------------
 # 07 - En la base de conferencias:
 # 1. Recupera todos los atributos de las carreras de la sede 'Salamanca' o 'Irapuato' o 'León' cuyo nombre contenga la palabra 'Ingeniería'.

@@ -1,0 +1,341 @@
+-- Carrera: Licenciatura en Ingeniería de Datos e Inteligencia Artificial
+-- CURSO: Bases de datos relacionales
+-- SEMESTRE: 2026 Enero-Junio
+-- PROFESOR: DR. Juan Carlos Gómez Carranza
+-- AUTOR: Aviña Neri Leonardo Daniel
+-- FECHA: 11/7/26
+-- DESCRIPCIÓN: ejercicios de subconcultas
+
+# ----- Orden en la sintaxis de las secciones del SELECT
+#
+# SELECT [DISTINCT]
+#     #
+# FROM
+#     # JOINs - Uniones
+#     #
+# WHERE
+#     #
+# GROUP BY
+#     #
+# HAVING
+#     #
+# ORDER BY
+#     # LIMIT
+
+# +++++++++++ Subconsultas +++++++++++
+# --------------------------------------------------------------------
+# 01 - En la base de la agenda:
+USE agenda;
+
+# 1. Recupera los datos de los contactos que hayan tenido más de 2 citas. Recupera también el número de citas para comprobar.
+
+# 1.1 citas de cada contacto
+SELECT *
+    FROM contacto
+    INNER JOIN cita cit
+        ON contacto.con_id = cit.cit_con_id;
+
+# 1.2 numero de citas por contacto
+SELECT con_id, COUNT(*)
+    FROM contacto
+    INNER JOIN cita cit
+        ON contacto.con_id = cit.cit_con_id
+    WHERE con_id = 2
+    GROUP BY con_id;
+
+# 1.3 juntar todo:
+SELECT *,
+        (
+            SELECT COUNT(*)
+                FROM contacto c2
+                INNER JOIN cita cit
+                    ON c2.con_id = cit.cit_con_id
+                WHERE c1.con_id = c2.con_id
+                GROUP BY con_id
+            ) AS n_citas
+    FROM contacto c1
+    INNER JOIN cita cit
+        ON c1.con_id = cit.cit_con_id
+    WHERE ((
+            SELECT COUNT(*)
+                FROM contacto c2
+                INNER JOIN cita cit
+                    ON c2.con_id = cit.cit_con_id
+                WHERE c1.con_id = c2.con_id
+                GROUP BY con_id
+            ) ) > 2;
+    #GROUP BY con_id;
+
+# ya terminado:
+SELECT c1.con_id,
+        (
+            SELECT COUNT(*)
+                FROM contacto c2
+                INNER JOIN cita cit
+                    ON c2.con_id = cit.cit_con_id
+                WHERE c1.con_id = c2.con_id
+                GROUP BY con_id
+            ) AS n_citas
+    FROM contacto c1
+    INNER JOIN cita cit
+        ON c1.con_id = cit.cit_con_id
+    WHERE ((
+            SELECT COUNT(*)
+                FROM contacto c2
+                INNER JOIN cita cit
+                    ON c2.con_id = cit.cit_con_id
+                WHERE c1.con_id = c2.con_id
+                GROUP BY con_id
+            ) ) > 2
+    GROUP BY con_id;
+
+
+# 2. Recupera el promedio de citas por contacto.
+
+# 2.1 contar cuantas citas por contacto hay
+SELECT con.con_id,
+       COUNT(*) AS n_cit
+    FROM cita
+    INNER JOIN contacto con
+        ON cita.cit_con_id = con.con_id
+    GROUP BY con.con_id;
+
+
+
+# 2.2 tod0 completo
+SELECT AVG(n_cit) AS prom_n
+    FROM (
+        SELECT COUNT(*) AS n_cit
+    FROM cita
+    INNER JOIN contacto con
+        ON cita.cit_con_id = con.con_id
+    GROUP BY con.con_id
+     ) tb_conteo;
+
+
+# 3. Recupera el nombre del contacto y el correo electrónico de aquellos contactos que tienen un número de citas superior al promedio de citas de todos los contactos registrados.
+
+SELECT c1.con_nombre,
+       c1.con_correo,
+        (SELECT con.con_id,
+       COUNT(*) AS n_cit
+    FROM cita
+    INNER JOIN contacto con
+        ON cita.cit_con_id = con.con_id
+    WHERE c1.con_id = con.con_id
+    GROUP BY con.con_id
+    )
+
+    FROM contacto c1
+    INNER JOIN cita cit
+        ON c1.con_id = cit.cit_con_id
+;
+
+# 9 y 12 de la ultima bd es el examen
+
+
+# 4. Recupera el nombre del contacto y el lugar de la cita, para las citas programadas para la fecha más lejana registrada en el sistema, siempre que el contacto tenga una dirección registrada (no nula).
+
+# 5. Recupera los datos de los contactos que han tenido citas en más de un lugar diferente.
+#
+# 6. Recupera los datos de cada contacto y los datos de su cita más reciente
+#
+# 7. Recupera los datos de los contactos que no hayan tenido citas en los últimos 2 meses.
+#
+# 8. Recupera los datos de los contactos que han tenido una cita en la misma fecha que el contacto con más citas.
+#
+# 9. Recupera los datos de los contactos que han tenido más citas en cada (año, mes).
+#
+# --------------------------------------------------------------------
+# 02 - En la base de las carreras:
+# 1. Recupera la cantidad de estudiantes en los semestres 1, 2, 3 a 6 y de 7 en adelante por carrera.
+#
+# 2. Recupera los datos de las carreras con mayor cantidad de estudiantes.
+#
+# 3. Recupera los datos de los estudiantes que pertenecen a la carrera con más cantidad de estudiantes.
+#
+# 4. Recupera el promedio del número de estudiantes por carrera.
+#
+# 5. Recupera los datos de las carreras que tengan más estudiantes que el promedio (ejercicio previo).
+#
+# 6. Recupera el semestre promedio por carrera.
+#
+# 7. Recupera el total de estudiantes por división y el porcentaje al que corresponde del total de estudiantes.
+#
+# 8. Recupera los datos de las carreras con más estudiantes por división.
+#
+# 9. Recupera el nombre de la carrera, el nombre del estudiante y el promedio general de aquellos alumnos que poseen el promedio más alto dentro de su propia carrera.
+#
+# 10. Recupera el nombre del estudiante y la abreviatura de su carrera de aquellos que tienen el promedio más bajo de su año de ingreso, agrupado por nombre y abreviatura.
+#
+# 11. Recupera el nombre de la carrera y la cantidad total de estudiantes para cada carrera; para carreras pertenecientes a la división que tiene la mayor cantidad de alumnos registrados en el sistema.
+#
+# 12. Recupera el nombre del estudiante, su promedio y su año de ingreso de la tabla estudiante; para alumnos cuyo promedio general está dentro de los 5 promedios más altos de toda la sede a la que pertenecen.
+#
+# --------------------------------------------------------------------
+# 03 - En la base del catálogo de libreria:
+#
+# 1. Recupera el nombre de la editorial en mayúsculas y su país de origen; para editoriales que han publicado libros de autores cuya nacionalidad es 'Mexicana' y que cuentan con más de 5 títulos registrados en total.
+#
+# 2. Recupera el título del libro y el año de publicación; de los libros que fueron publicados en años donde el promedio de libros por autor fue el más alto históricamente.
+#
+# 3. Recupera el nombre del autor y el título de su libro más reciente; para autores que solo han publicado con una única editorial en toda su carrera.
+#
+# 4. Recupera el país de la editorial de la tabla editorial y la cantidad total de libros publicados por país; para países que tienen un número de libros superior al promedio de libros publicados por país.
+#
+# 5. Recupera el nombre del autor y el conteo de sus libros; para autores que han publicado en el mismo año que el autor con el nombre 'Gabriel García Márquez'.
+#
+# 6. Recupera el nombre de la editorial y el país de la editorial; para aquellas que han publicado más libros de autores extranjeros (nacionalidad distinta al país de la editorial) que libros de autores nacionales.
+#
+# 7. Recupera el nombre del autor y su nacionalidad; para autores que han publicado al menos un libro en cada uno de los años en los que la editorial con nombre 'Grupo Planeta' publicó libros.
+#
+# 8. Recupera el promedio del número de libros publicados por año.
+#
+# --------------------------------------------------------------------
+# 04 - En la base del prestamos: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
+#
+# 1. Recupera el ID del préstamo y el nombre del cliente; para préstamos donde el monto total pagado en la tabla pago es menor al 50% del monto original del préstamo registrado en la tabla prestamo.
+#
+# 2. Recupera el nombre del cliente y su correo electrónico; de aquellos clientes que han realizado al menos un pago con el método 'Tarjeta' por un monto superior al promedio de todos los pagos realizados mediante 'Transferencia'.
+#
+# 3. Recupera el nombre del cliente y su número de teléfono; de aquellos clientes que han pagado la totalidad de su deuda (suma de pagos igual o mayor al monto del préstamo) en todos sus préstamos registrados.
+#
+# 4. Recupera el nombre del cliente y su correo electrónico; de aquellos clientes que han realizado pagos en más de un método distinto (Efectivo, Tarjeta o Transferencia).
+#
+# 5. Recupera el nombre del cliente y su teléfono; para clientes que tienen al menos un préstamo cuyo vencimiento ocurrió antes de la fecha en que realizaron su último pago.
+#
+# 6. Recupera los datos de los clientes que han tenido más préstamos en cada año, y la cantidad de préstamos que tuvieron en cada año.
+#
+# 7. Recupera los datos de los clientes que han pagado más en cada (año, mes), junto con la cantidad que pagaron en cada (año, mes).
+#
+# 8. Recupera el ID del préstamo, el monto original y el monto restante por pagar (original - suma de pagos).
+#
+# 9. Recupera el año, y promedio de número de pagos por prestamo por año.
+#
+# --------------------------------------------------------------------
+# 06 - En la base de la gestión de empleados: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
+#
+# 1. Recupera el nombre del departamento y la ubicación de la tabla; para aquellos departamentos que tienen más empleados que el promedio de empleados por departamento en toda la empresa.
+#
+# 2. Recupera el nombre completo concatenado del empleado y su correo electrónico; de aquellos empleados que han registrado al menos una asistencia con una duración de jornada (diferencia entre salida y entrada) superior a la jornada promedio global.
+#
+# 3. Recupera el nombre del departamento y el conteo de empleados únicos; para departamentos con la nómina más grande de toda la empresa.
+#
+# 4. Recupera el nombre completo concatenado del empleado y su dirección; para empleados que han registrado una falta (asistencia) en el mes actual.
+#
+# 5. Recupera el nombre completo concatenado del empleado y su puesto; de aquellos empleados que tienen un salario superior al salario máximo del departamento de 'Recursos Humanos'.
+#
+# 6. Recupera el conteo de asistencias y el nombre del día; para los días de la semana donde la asistencia total fue menor al promedio de asistencias diarias de todo el año 2025.
+#
+# 7. Recupera el nombre completo concatenado del empleado y su puesto; de aquellos empleados cuyo salario es mayor al promedio de salarios de su propio departamento
+#
+# 8. Recupera el nombre completo concatenado del empleado y la fecha de ingreso en su puesto; para empleados que fueron contratados antes de la fecha de ingreso del empleado que tiene el salario más alto de toda la empresa.
+#
+# 9. Recupera el nombre del departamento y el mes con más asistencias de la tabla asistencia; para departamentos que tienen más de 5 empleados.
+#
+# 10. Recupera el ID del empleado y la cantidad de asistencias; para empleados que han asistido más veces que el promedio de asistencias de los empleados de su mismo departamento.
+#
+# 11. Recupera el nombre completo concatenado de los empleados que tuvieron más cantidad de días con jornadas laborales incompletas (hora salida - hora de entrada < 8) por cada año.
+#
+# --------------------------------------------------------------------
+# 07 - En la base de conferencias:
+#
+# 1. Recupera el nombre de la carrera y el conteo de estudiantes por carrera; para carreras que tienen una población estudiantil superior al promedio de estudiantes de todas las carreras de su misma división.
+#
+# 2. Recupera el nombre de la conferencia y su fecha; para conferencias que tuvieron una asistencia mayor a la asistencia promedio de las conferencias realizadas en el mismo lugar.
+#
+# 3. Recupera el nombre de la división y el total de asistencias acumuladas para cada división; solo para divisiones cuyo total de asistencias supera la suma de asistencias de la división 'DICIS'.
+#
+# 4. Recupera el nombre completo del estudiante y el nombre de su carrera; para estudiantes que llegaron tarde (asi_hora_llegada > con_hora) a más de 3 conferencias.
+#
+# 5. Recupera el ID y el nombre completo del estudiante, y el total de conferencias asistidas; para estudiantes que han asistido a más conferencias que el promedio de asistencias de los estudiantes de su carrera.
+#
+# 6. Recupera el nombre de la carrera y su sede; para carreras que tienen un porcentaje de participación (asistentes únicos / total de estudiantes) superior al promedio de participación de todas las carreras de su misma división.
+#
+# 7. Recupera el ID y el nombre completo del estudiante, y el nombre de la carrera; para estudiantes que registraron su llegada antes de la hora de inicio de la conferencia (con_hora) en todas las conferencias a las que asistieron.
+#
+# 8. Recupera el nombre del ponente y el conteo de conferencias por ponente; para ponentes que han dado más conferencias que el promedio de conferencias por ponente en el año actual.
+#
+# 9. Recupera el nombre completo del estudiante y su correo; para estudiantes que han asistido a más del 50% de las conferencias que se han impartido en su propia sede.
+#
+# 10. Recupera el nombre de la conferencia y el total de asistentes por conferencia; para conferencias realizadas en el día de la semana que haya tenido menor promedio de asistencia histórica.
+#
+# 11. Recupera el nombre completo del estudiante; para estudiantes que han asistido a conferencias en más de 3 sedes diferentes.
+# --------------------------------------------------------------------
+# 08 - En la base de la clínica: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
+#
+#
+# --------------------------------------------------------------------
+# 09 - En la base de banco: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
+#
+# 1. Recupera el número de cuenta y el saldo; para cuentas cuyo saldo es superior al promedio de saldo de todas las cuentas de su misma sucursal.
+#
+# 2. Recupera el ID y el monto de la tabla transferencia; para transferencias cuyo monto es 5 veces superior al monto promedio de las transferencias enviadas por esa misma cuenta origen.
+#
+# 3. Recupera el nombre de la sucursal y su teléfono; para sucursales que gestionan un saldo total acumulado mayor al promedio de saldo de todas las sucursales del banco.
+#
+# 4. Recupera el nombre del cliente y su correo de la tabla cliente; para clientes cuyas cuentas no han registrado ningún movimiento en los últimos 180 días.
+#
+# 5. Recupera el número de cuenta y el saldo; de aquellas cuentas que han recibido transferencias exitosas provenientes exclusivamente de cuentas de tipo 'Empresarial'.
+#
+# 6. Recupera el ID de la tarjeta y el estado; de aquellas tarjetas asociadas a cuentas que tienen un saldo de cero y pertenecen a clientes nacidos antes de 1960.
+#
+# 7. Recupera el número de cuenta y el monto del movimiento; para retiros realizados en cajeros que superan el promedio de depósitos de esa misma cuenta.
+#
+# 8. Recupera el número de tarjeta de la tabla tarjeta; para tarjetas cuyo estado es 'Bloqueada' y que pertenecen a las cuentas que ha realizado la mayor cantidad de transferencias 'Rechazada'.
+#
+# 9. Recupera el nombre completo del cliente y el saldo de su cuenta; para aquellos que poseen el saldo más alto dentro de su respectiva sucursal de origen.
+#
+# 10. Recupera el número de cuenta; para cuentas donde el monto total de transferencias enviadas y exitosas es superior al monto total recibido de forma exitosa.
+#
+# 11. Recupera el RFC del cliente de la tabla cliente; para clientes menores de 30 años cuyo saldo consolidado (suma de todas sus cuentas) supera el saldo promedio de los clientes mayores de 50 años.
+#
+# 12. Recupera el concepto de transferencia; para transferencias realizadas a la misma cuenta destino con el mismo monto exacto en un lapso menor a 10 minutos (posible error de sistema o usuario).
+#
+# 13. Recupera el número de tarjeta; para tarjeta con estado 'Bloqueada' o 'Apagada' que pertenecen a cuentas que han tenido más de 5 movimientos en la última semana.
+#
+# 14. Recupera el número de cuenta de tipo 'Empresarial'; que tienen un monto promedio por transferencia enviada inferior al monto promedio de las cuentas de tipo 'Personal'.
+#
+# 15. Recupera el nombre del cliente y su teléfono; para aquellos que tienen una tarjeta 'Vencida' pero han recibido depósitos en su cuenta en los últimos 3 días.
+#
+# 16. Recupera el número de cuenta y el saldo; para cuentas de tipo 'Personal' con saldo mayor a 5000 MXN que no han registrado movimientos ni transferencias en todo el año actual.
+#
+#
+# --------------------------------------------------------------------
+# 10 - En la base de tienda: Todos los precios, montos, totales y subtotales deben estar formateados a moneda y redondeados a 2 decimales.
+#
+# 1. Recupera el ID del pedido y el monto del pago; para aquellos pagos cuyo monto no coincide exactamente con el total del pedido relacionado (ped_total) en la tabla pedido.
+#
+# 2. Recupera el nombre del cliente y su correo; para aquellos clientes cuyo gasto total acumulado representa más del 5% de los ingresos totales históricos de la tienda.
+#
+# 3. Recupera el ID del pedido y su total; de aquellos pedidos que contienen más de 3 tipos de productos distintos en su detalle.
+#
+# 4. Recupera el nombre del mes y el total de ingresos por mes (tabla pago); para los meses donde la recaudación total fue mayor al promedio mensual de ingresos de su año correspondiente.
+#
+# 5. Recupera el nombre del cliente y su correo; para clientes que han realizado pedidos en todos los meses del último semestre de 2025.
+#
+# 6. Recupera el nombre del producto y el stock actual de aquellos productos cuyo inventario es menor al promedio de unidades vendidas mensualmente durante el año actual.
+#
+# 7. Recupera el nombre de la categoría y el nombre del producto que ha generado la mayor cantidad de ingresos (suma de subtotales) dentro de su respectiva categoría.
+#
+# 8. Recupera el nombre del cliente que ha comprado productos de la categoría 'Electrónica' pero que nunca ha realizado una compra en la categoría 'Salud'.
+#
+# 9. Recupera el nombre del cliente y su teléfono de aquellos que estaban en el top 25% de compradores el año pasado pero que no han realizado ningún pedido en los últimos 3 meses.
+#
+# 10. Recupera el nombre del producto y el stock de productos que no se han vendido ni una sola vez en los últimos 6 meses y cuyo stock es superior a 100 unidades.
+#
+# 11. Recupera el nombre de la categoría cuyo volumen de ventas total es superior al promedio de ventas de todas las categorías juntas.
+#
+# 12. Recupera el nombre de la categoría que más vendió en cada mes de cada año.
+#
+# 13. Recupera el nombre del cliente que ha realizado más de 3 pedidos y que en el 100% de ellos ha utilizado el método de pago 'Transferencia'.
+#
+# 14. Recupera el nombre del cliente de la tabla cliente; cuyo pedido más reciente tuvo un total superior al total de su primer pedido registrado
+#
+# 15. Recupera el método de pago más utilizado en los pedidos realizados por los 10 clientes que más compras han efectuado en la historia de la tienda.
+#
+# 16. Recupera el nombre del cliente y su teléfono; para aquellos que han realizado compras en al menos tres categorías distintas de productos.
+#
+#
+
+

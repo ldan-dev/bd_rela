@@ -55,7 +55,8 @@ SELECT *
     LIMIT 12;
 
 
-# 7. Recupera todos los datos de 15 estudiantes que ingresaron en el año 2022, organizados por apellido paterno, materno y nombre de forma ascendente.
+# 7. Recupera todos los datos de 15 estudiantes que ingresaron en el año 2022, organizados por apellido paterno, materno y nombre
+# de forma ascendente.
 SELECT *
     FROM estudiante
     WHERE (est_anio_ingreso = 2022)
@@ -65,33 +66,120 @@ SELECT *
 
 # --------------------------------------------------------------------
 # 03 - En la base del catálogo de libreria:
-#
-# 1. Recupera los nombres y nacionalidades de los 10 primeros autores que no sean mexicanos y cuyo nombre comience con la letra 'J', ordenados alfabéticamente por nacionalidad y luego por nombre.
-#
-# 2. Recupera el nombre y país de 5 editoriales localizadas en 'España' o 'Argentina' con números de teléfono que inicien con '+', ordenadas por país de forma descendente, saltando los primeros 3 registros.
-#
+USE libreria;
+
+# 1. Recupera los nombres y nacionalidades de los 10 primeros autores que no sean mexicanos y cuyo nombre comience con la letra 'J',
+# ordenados alfabéticamente por nacionalidad y luego por nombre.
+SELECT aut_nombre, aut_nacionalidad
+    FROM autor
+    WHERE (aut_nacionalidad != 'México' AND aut_nombre LIKE '%J')
+    ORDER BY aut_nacionalidad, aut_nombre
+    LIMIT 10;
+
+SELECT * FROM autor;
+
+# 2. Recupera el nombre y país de 5 editoriales localizadas en 'España' o 'Argentina' con números de teléfono que inicien con '+',
+# ordenadas por país de forma descendente, saltando los primeros 3 registros.
+SELECT ed_nombre,
+       ed_pais
+    FROM editorial
+    WHERE (ed_pais IN ('España', 'Argentina') AND ed_telefono LIKE '+%' )
+    ORDER BY ed_pais DESC
+    LIMIT 3, 5;
+
 # 3. Recupera el título y el año de publicación de los primeros 12 libros publicados entre 1990 y 2010 que contengan la palabra 'Don' en su título, ordenados del más reciente al más antiguo.
-#
-# 4. Recupera los títulos de 10 libros del siglo XXI (posteriores al año 2000) que no incluyan la palabra 'Historia', ordenados por año de forma ascendente y luego por título de forma descendente, iniciando desde la posición 5.
-#
+SELECT li_titulo,
+       li_anio_publicacion
+    FROM libro
+    WHERE ( (li_anio_publicacion BETWEEN 1990 AND 2010) AND li_titulo LIKE '%Don%')
+    ORDER BY li_anio_publicacion DESC
+    LIMIT 12;
+
+#SELECT * FROM libro;
+
+# 4. Recupera los títulos de 10 libros del siglo XXI (posteriores al año 2000) que no incluyan la palabra 'Historia',
+# ordenados por año de forma ascendente y luego por título de forma descendente, iniciando desde la posición 5.
+SELECT li_titulo
+    FROM libro
+    WHERE (li_anio_publicacion > 2000 AND li_titulo NOT LIKE '%Historia%')
+    ORDER BY li_anio_publicacion, li_titulo DESC
+    LIMIT 5, 10;
+
+
 # 5. Recupera los títulos y años de publicación de los primeros 15 libros de las décadas de los 80s y 90s cuyo título no comience con los artículos "El" o "La".
-#
+SELECT li_titulo, li_anio_publicacion
+    FROM libro
+    WHERE ((li_anio_publicacion BETWEEN 1980 AND 1990) AND (li_titulo NOT LIKE 'El%' OR li_titulo NOT LIKE 'La%'))
+    LIMIT 15;
+
+
 # 6. Recupera el nombre, teléfono y país de 10 editoriales de "México" o "Colombia" cuyo teléfono termine con '0', ordenadas por país y luego por nombre, saltando los primeros 5 registros.
-#
-# 7. Recupera el nombre y nacionalidad de los primeros 18 autores de origen "Chileno", "Argentino" o "Peruano" cuyos nombres contenga la cadena 'ez', ordenados por nacionalidad de forma descendente y luego por nombre.
-#
-# 8. Recupera los títulos y años de publicación de 12 libros publicados después de 2015 (excluyendo el año 2020) que contengan las palabras "Mundo" o "Vida" en su título, ordenados del más reciente al más antiguo y luego por título.
-#
-# 9. Recupera el nombre, país y teléfono de 15 editoriales de "USA" o "UK" que contengan el término "Press" en su nombre, ordenadas de forma ascendente por país, nombre y teléfono, iniciando desde la posición 4.
+SELECT ed_nombre,
+       ed_telefono,
+       ed_pais
+    FROM editorial
+    WHERE (ed_pais IN ('México', 'Colombia') AND ed_telefono LIKE '%0')
+    ORDER BY ed_pais, ed_nombre
+    LIMIT 5, 10;
+
+
+# 7. Recupera el nombre y nacionalidad de los primeros 18 autores de origen "Chileno", "Argentino" o "Peruano" cuyos nombres contenga la cadena 'ez',
+# ordenados por nacionalidad de forma descendente y luego por nombre.
+SELECT aut_nombre, aut_nacionalidad
+    FROM autor
+    WHERE (aut_nacionalidad IN ('Chile', 'Argentina', 'Perú') AND aut_nombre LIKE '%ez%')
+    ORDER BY aut_nacionalidad DESC , aut_nombre
+    LIMIT 18;
+
+
+# 8. Recupera los títulos y años de publicación de 12 libros publicados después de 2015 (excluyendo el año 2020) que contengan las palabras "Mundo" o "Vida" en su título,
+# ordenados del más reciente al más antiguo y luego por título.
+SELECT li_titulo,
+       li_anio_publicacion
+    FROM libro
+    WHERE ( (li_anio_publicacion > 2015 AND li_anio_publicacion != 2020) AND (li_titulo LIKE '%Mundo%' OR li_titulo LIKE '%Vida%') )
+    ORDER BY li_anio_publicacion DESC , li_titulo
+    LIMIT 12;
+
+
+# 9. Recupera el nombre, país y teléfono de 15 editoriales de "USA" o "UK" que contengan el término "Press" en su nombre, ordenadas de forma ascendente por país,
+# nombre y teléfono, iniciando desde la posición 4.
+SELECT ed_nombre,
+       ed_pais,
+       ed_telefono
+    FROM editorial
+    WHERE (ed_pais IN ('Estados Unidos', 'Reino Unido') AND ed_nombre LIKE '%Press%')
+    ORDER BY ed_pais
+    LIMIT 15;
+
+
 # --------------------------------------------------------------------
 # 04 - En la base del prestamos:
-#
+USE prestamos;
+
 # 1. Recupera el nombre y el correo de los primeros 15 clientes cuyo correo sea de dominio '@gmail.com' y su dirección incluya la palabra 'Sur', ordenados alfabéticamente por nombre.
-#
-# 2. Recupera el monto y la fecha de pago de 12 registros de pagos realizados por 'Transferencia' con montos superiores a $2,000 MXN, ordenados de forma descendente por monto y de forma ascendente por fecha, saltando los primeros 5 resultados.
-#
+SELECT cli_nombre,
+       cli_correo
+    FROM cliente
+    WHERE (cli_correo LIKE '%@gmail.com' AND cli_direccion LIKE '%Sur%')
+    ORDER BY cli_nombre
+    LIMIT 15;
+
+
+# 2. Recupera el monto y la fecha de pago de 12 registros de pagos realizados por 'Transferencia' con montos superiores a $2,000 MXN, ordenados de
+# forma descendente por monto y de forma ascendente por fecha, saltando los primeros 5 resultados.
+SELECT pag_monto,
+       pag_fecha
+    FROM pago
+    WHERE (pag_metodo = 'Transferencia' AND pag_monto > 2000)
+    ORDER BY pag_monto DESC , pag_fecha
+    LIMIT 5, 12;
+
+
 # 3. Recupera el monto del préstamo y la tasa de interés de los 10 préstamos con intereses entre el 5% y el 12% que venzan antes de diciembre de 2026, ordenados por la tasa de interés más alta y luego por el monto de menor a mayor.
-#
+
+
+
 # 4. Recupera una cadena concatenada (nombre y teléfono) de los 8 clientes que tengan un código de área '442' (usando los primeros 3 dígitos del teléfono) y vivan en un 'Fraccionamiento', ordenados por nombre de forma descendente.
 #
 # 5. Recupera el monto y la fecha de inicio de 10 préstamos de al menos $20,000 MXN que hayan iniciado específicamente en el mes de marzo (usando la posición del mes en la fecha), ordenados de la fecha más reciente a la más antigua, omitiendo los primeros 2 registros.
@@ -104,7 +192,7 @@ SELECT *
 #
 # 9. Recupera la concatenación del nombre y la dirección, y a parte el teléfono de 9 clientes que vivan en una 'Calle' y cuyo correo no sea de 'yahoo.com', ordenados por dirección de forma ascendente y nombre de forma descendente, iniciando desde la posición 3.
 #
-# 10. Recupera el monto y el método de pago de los primeros 14 pagos superiores a $5,000 MXN realizados por 'Transferencia' o 'Tarjeta', ordenados jerárquicamente por método, monto y fecha, todos de forma ascendente.
+# 10. Recupera el monto y el métod0 de pago de los primeros 14 pagos superiores a $5,000 MXN realizados por 'Transferencia' o 'Tarjeta', ordenados jerárquicamente por método, monto y fecha, todos de forma ascendente.
 #
 # --------------------------------------------------------------------
 # 05 - En la base del catálogo de películas:

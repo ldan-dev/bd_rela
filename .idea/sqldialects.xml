@@ -25,6 +25,7 @@
     <file url="file://$PROJECT_DIR$/dicis/exercise_05_joins.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/dicis/exercise_06_agrupaciones.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/dicis/exercises_01_insert.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/dicis/exercises_07_subqueries.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/dicis/nota_01_introduccion_sql.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/dicis/nota_02_estilo_de_codigo.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/dicis/program_01_insert.sql" dialect="MySQL" />
@@ -35,6 +36,7 @@
     <file url="file://$PROJECT_DIR$/dicis/program_06_select_operadores_y_funciones.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/dicis/program_07_joins.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/dicis/program_08_select_agrupamiento.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/dicis/program_09_subqueries.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/01_basics.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/02_group.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/03_limits.sql" dialect="MySQL" />
