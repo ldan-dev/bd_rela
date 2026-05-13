@@ -218,269 +218,269 @@ INSERT INTO estudiante (est_nombre, est_ap_pat, est_ap_mat, est_correo, est_seme
 -- 13. Recupera el título, el autor y cuántos días han pasado desde el inicio del año de publicación hasta hoy. Ordena por número de días de forma descendente.
 
 
---------------------------------------------------------------------
-04 - En la base del prestamos: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
-
-1. Recupera el nombre del cliente, monto del préstamo y días de retraso para préstamos cuya fecha de vencimiento ya pasó y el monto supera los $5,000.
-
-2. Recupera el correo del cliente, el monto del pago y el método, para pagos realizados por 'Transferencia' en préstamos con tasa mayor al 10%.
-
-3. Recupera el nombre del cliente, el monto del préstamo y el interés anual calculado (monto * tasa / 100) redondeado a 2 decimales, para préstamos iniciados este año.
-
-4. Recupera el nombre del cliente, la fecha del pago y el nombre del día para pagos de más de $2,000 realizados en los últimos 60 días.
-
-5. Recupera la dirección del cliente, el monto del pago y el año del préstamo, para pagos en 'Efectivo' asociados a préstamos vencidos.
-
-6. Recupera el nombre del cliente, la fecha de vencimiento y el número de semana, para préstamos que vencen en la semana actual.
-
-7. Recupera el nombre y teléfono del cliente junto al monto pagado formateado a miles con dos decimales, para pagos realizados en el mes de 'March'.
-
-8. Recupera el id del préstamo, el monto del préstamo, el monto del pago y el porcentaje que representa el pago (pago/préstamo*100), para pagos menores al 10% del préstamo.
-
-9. Recupera el nombre del cliente, el teléfono y la fecha de inicio del préstamo, para clientes cuyo nombre empieza con 'R' o 'S' y pidieron más de $10,000.
-
-10. Recupera el nombre del cliente, la fecha de vencimiento del préstamo y el monto del préstamo con un recargo del 5% (monto * 1.05), para préstamos con más de 90 días de vencidos.
-
-11. Recupera el nombre del cliente, el monto del préstamo y el mes de vencimiento, para préstamos que vencen en 'November' o 'December', ordenado por monto de mayor a menor.
-
-12. Recupera el nombre del cliente, teléfono, monto del préstamo, fecha de vencimiento del préstamo y fecha del pago, para pagos realizados después del vencimiento, ordenado por fecha de pago.
-
-13. Recupera el nombre del cliente, monto del pago, nombre del día del pago, monto del préstamo y tasa del préstamo, para pagos realizados en 'Monday' de préstamos entre 5,000 y 15,000.
-
-14. Recupera el nombre del cliente, teléfono del cliente, monto del préstamo, monto del pago y porcentaje del pago con respecto al monto del préstamo, para pagos menores al 5% del total del préstamo, ordenado por nombre
-
-15. Recupera el nombre del cliente, teléfono del cliente, fecha de vencimiento, días restantes para el vencimiento y monto del préstamo, para préstamos que vencen en los próximos 15 días a partir de hoy.
-
---------------------------------------------------------------------
-06 - En la base de la gestión de empleados: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
-
-1. Recupera el nombre completo concatenado del empleado, el salario del puesto y el piso del departamento, para empleados con salario > 15,000 en el piso '2', ordenado por salario.
-
-2. Recupera el nombre completo concatenado del empleado, la fecha de la asistencia y la hora de entrada de la asistencia, para entradas después de las 09:00 AM en el mes actual del año actual.
-
-3. Recupera el nombre completo concatenado del empleado, el nombre del puesto del puesto y los años de antigüedad, para puestos que iniciaron hace más de 5 años.
-
-4. Recupera el correo en minúsculas del empleado, el teléfono del empleado, el nombre del puesto  y el nombre del departamento, para puestos que contengan la palabra 'Gerente' o 'Director'.
-
-5. Recupera el nombre completo concatenado del empleado, la fecha de la asistencia y las horas estimadas de estancia (Salida - Entrada), para registros de asistencia donde la salida ocurrió después de las 18:00 horas.
-
-6. Recupera el nombre completo concatenado del empleado, el salario actual del puesto y el salario con un 10% de aumento (pue * 1.1) con formato de miles redondeado a 2 decimales, para departamentos cuyo nombre tenga más de 10 caracteres.
-
-7. Recupera el nombre completo concatenado del empleado, el nombre del puesto y la fecha de fin del puesto, para puestos donde la fecha de fin no es nula.
-
-8. Recupera el nombre completo concatenado del empleado, el nombre del día de la semana de la asistencia y el piso del departamento, para registros de asistencias realizadas en sábado o domingo.
-
-9. Recupera el nombre completo concatenado del empleado, el correo del empleado y la ubicación del departamento, para departamentos cuya descripción contenga 'Mantenimiento' o 'Limpieza'.
-
-10. Recupera el nombre completo concatenado del empleado, la hora de salida de la asistencia y el piso del departamento, para horas de salida registradas después de las 22:00 horas.
-
---------------------------------------------------------------------
-07 - En la base de conferencias:
-
-1. Recupera el nombre completo concatenado del estudiante de la tabla estudiante y el nombre de la carrera en mayúsculas de la tabla carrera, para aquellos alumnos cuya carrera pertenece a la división 'DCIS' y su correo no contiene la extensión '.com', ordenado por el apellido paterno del estudiante.
-
-2. Recupera el nombre completo concatenado del estudiante de la tabla estudiante, la hora de llegada de la tabla asistencia y el nombre de la conferencia de la tabla conferencia, para las asistencias donde la llegada fue después de las 11:00 AM y la conferencia ocurrió en el año 2025.
-
-3. Recupera el nombre de la conferencia de la tabla conferencia, el ponente de la tabla conferencia y la hora de llegada de la tabla asistencia, para eventos realizados donde el ponente tenga un nombre que empiece con 'Dr.' o 'Mtro.'.
-
-4. Recupera el título de la conferencia de la tabla conferencia, el lugar de la tabla conferencia y el nombre del estudiante de la tabla estudiante, para conferencias con duración mayor a 2 horas y estudiantes cuyo apellido materno sea nulo.
-
-5. Recupera la abreviatura de la división de la tabla carrera, el nombre de la carrera de la tabla carrera y el correo modificado (reemplazando @ por [at]) de la tabla estudiante, para carreras con abreviaturas de exactamente 4 caracteres.
-
-6. Recupera el nombre del ponente de la tabla conferencia, la fecha de la tabla conferencia y la hora de llegada de la tabla asistencia, para asistencias registradas en el día 'Monday' de cualquier semana del año actual.
-
-7. Recupera el nombre de la conferencia de la tabla conferencia y la diferencia de días hasta hoy de la tabla conferencia, para eventos que ya ocurrieron y cuyo lugar sea 'Aula 101', ordenado por fecha descendente.
-
-8. Recupera el nombre completo concatenado del estudiante de la tabla estudiante, la sede de la tabla carrera y la hora de llegada de la tabla asistencia, para estudiantes de 'LISC' que llegaron antes de las 09:00 AM.
-
-9. Recupera el nombre completo concatenado del estudiante, su división de las tablas estudiante y carrera, y la fecha de llegada (usando la fecha de la conferencia) de la tabla conferencia, para alumnos cuyo nombre empieza con 'A', 'E' o 'I'.
-
-10. Recupera el nombre completo del estudiante (concatenado) de la tabla estudiante, la sede de la tabla carrera y el lugar de la conferencia de la tabla conferencia, para estudiantes cuya carrera tiene un nombre de más de 25 caracteres y asistieron a conferencias en un 'Aula' durante el mes de 'October'.
-
---------------------------------------------------------------------
-08 - En la base de la clínica: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
-
-1. Recupera el nombre completo concatenado del paciente de la tabla paciente, su fecha de nacimiento de la tabla paciente, el diagnóstico de la tabla cita y el nombre del médico de la tabla medico, para citas realizadas en el año actual donde el diagnóstico contenga la palabra 'Diabetes' y los honorarios del médico sean mayores a 600, ordenado por fecha.
-
-2. Recupera el nombre del medicamento de la tabla medicamento, sus sustancias activas en minúsculas de la tabla medicamento, la dosis de la tabla receta y el diagnóstico de la tabla cita, para pacientes que recibieron una receta cuya frecuencia sea 'Cada 8 horas' y el medicamento contenga 'Ácido' en su nombre.
-
-3. Recupera el nombre del médico de la tabla medico, su especialidad en mayúsculas de la tabla medico, los honorarios formateados a moneda sin decimales de la tabla medico y el resumen de la cita de la tabla cita, para médicos de la especialidad 'Cardiología' u 'Oncología' con honorarios entre 800 y 2000, ordenado por honorarios.
-
-4. Recupera el nombre del paciente de la tabla paciente, la edad estimada en años de la tabla paciente, y la fecha de la cita de la tabla cita, para pacientes que nacieron antes de 1975 y cuya cita fue programada en un día 'Monday'.
-
-5. Recupera el correo modificado del paciente (reemplazando '@' por '[at]') de la tabla paciente, el teléfono de la tabla paciente y el diagnóstico de la tabla cita, para citas ocurridas en los últimos 30 días donde el diagnóstico no sea 'Checkup'.
-
-6. Recupera el nombre del medicamento de la tabla medicamento, su presentación de la tabla medicamento, la frecuencia de la tabla receta y el nombre del médico de la tabla medico, para médicos cuyos honorarios son menores a 800 y recetaron presentaciones en 'Tabletas'.
-
-7. Recupera el nombre del paciente de la tabla paciente, el nombre del medicamento de la tabla medicamento y la dosis de la tabla receta, para medicamentos cuyas sustancias activas contengan 'Paracetamol' y el paciente sea hombre ('H').
-
-8. Recupera el nombre completo del médico de la tabla medico, la fecha de la cita de la tabla cita y el nombre del paciente de la tabla paciente, para citas donde la diferencia de días entre la fecha de la cita y hoy sea mayor a 365 días.
-
-9. Recupera el nombre del paciente de la tabla paciente, su teléfono de la tabla paciente y el nombre del medicamento de la tabla medicamento que le han recetado a cada uno, usando un RIGHT JOIN para asegurar que aparezcan todos los medicamentos, incluso si no han sido recetados en ninguna cita aún.
-
-10. Recupera el nombre completo concatenado del paciente de la tabla paciente, la fecha de la cita de la tabla cita y el nombre del médico en mayúsculas de la tabla medico, para pacientes atendidos en 'Cardiología' cuya cita fue programada en el año 2025 y el médico tiene honorarios superiores a 500, ordenado por fecha de cita.
-
-11. Recupera el nombre del médico de la tabla medico, sus honorarios con un descuento del 15% (en formato de miles redondeado a 0 decimales) de la tabla medico y la fecha de la cita de la tabla cita, para citas ocurridas en fin de semana (sábado o domingo) y médicos cuya especialidad sea 'General' o 'Pediatría'.
-
---------------------------------------------------------------------
-09 - En la base de banco: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
-
-
-1. Recupera el nombre del cliente (concatenado) de la tabla cliente, el número de cuenta de la tabla cuenta y el nombre de la sucursal en mayúsculas de la tabla sucursal, para cuentas abiertas en el año 2023 cuya sucursal se encuentre en una dirección que contenga la palabra 'Centro' y el saldo sea superior a 50000, ordenado por saldo de forma descendente.
-
-2. Recupera el nombre completo concatenado del cliente de la tabla cliente, su RFC de la tabla cliente y el tipo de cuenta de la tabla cuenta, para clientes que nacieron antes de 1980 y tienen cuentas de tipo 'Empresarial'.
-
-3. Recupera el número de tarjeta de la tabla tarjeta, su estado de la tabla tarjeta y el saldo de la tabla cuenta, para tarjetas que vencen en los próximos 6 meses y pertenecen a cuentas con saldos menores a 1000.
-
-4. Recupera el monto de la transferencia de la tabla transferencia, el concepto de la tabla transferencia y el número de la cuenta origen de la tabla cuenta, para transferencias exitosas enviadas por el medio 'App' con montos superiores a 10000 y conceptos que no sean nulos.
-
-5. Recupera el tipo de movimiento de la tabla movimiento, el monto de la tabla movimiento y el nombre del cliente de la tabla cliente, para retiros realizados en fin de semana (sábado o domingo) por montos mayores a 5000 de clientes con correos de 'gmail.com'.
-
-6. Recupera el nombre del cliente de la tabla cliente, la antigüedad en días de su cuenta de la tabla cuenta y el saldo de la tabla cuenta, para cuentas abiertas hace más de 5 años.
-
-7. Recupera el número de tarjeta enmascarado (reemplazando los primeros 12 dígitos por '*') de la tabla tarjeta, el CVV de la tabla tarjeta y el nombre del cliente de la tabla cliente, para tarjetas en estado 'Bloqueada' vinculadas a clientes que no tienen RFC registrado.
-
-8. Recupera el nombre de la sucursal de la tabla sucursal, el nombre compleot del cliente de la tabla cliente y el mes de apertura de la cuenta de la tabla cuenta, para cuentas cuya sucursal tenga las palabras 'Norte' o 'Sur'.
-
-9. Recupera el nombre completo del cliente de la tabla cliente, el correo de la tabla cliente y el tipo de movimiento de la tabla movimiento, para clientes que realizaron movimientos sin concepto registrado durante el mes de 'January'.
-
-10. Recupera el monto de la transferencia de la tabla transferencia, el nombre del cliente origen de la tabla cliente y el nombre del cliente destino de la tabla cliente, para transferencias exitosas mayores a 20000 entre cuentas personales.
-
---------------------------------------------------------------------
-10 - En la base de tienda: Todos los precios, montos, totales y subtotales deben estar formateados a moneda y redondeados a 2 decimales.
-
-1. Recupera el nombre del producto en minúsculas de la tabla producto, su precio de la tabla producto y el nombre de la categoría de la tabla categoria, para productos con precio mayor a 2000 que pertenezcan a categorías con descripciones que no sean nulas.
-
-2. Recupera el nombre del producto de la tabla producto, el precio de la tabla producto y el nombre de la categoría en mayúsculas de la tabla categoria, para productos con un stock menor a 50 unidades pertenecientes a categorías que no incluyan la palabra 'Ratón' en su nombre, ordenado por precio.
-
-3. Recupera el nombre del cliente de la tabla cliente, el total del pedido de la tabla pedido y la fecha del pedido de la tabla pedido, para pedidos realizados en el año actual cuyo monto total sea superior a 500 y el cliente se haya registrado antes del año 2024.
-
-4. Recupera el nombre del producto de la tabla producto, su descripción reemplazando 'dañado' por 'reparado' de la tabla producto y la cantidad solicitada de la tabla detalle_pedido, para pedidos donde la cantidad sea mayor a 10 piezas y el producto tenga un precio entre 100 y 1000.
-
-5. Recupera el nombre del cliente de la tabla cliente, el id de la tabla pedido, el método de pago de la tabla pago y el monto del pago, para pagos realizados por 'Transferencia' en un día 'Monday' con un monto que sea exactamente igual al total del pedido registrado.
-
-6. Recupera el correo del cliente en minúsculas de la tabla cliente, el teléfono de la tabla cliente y la fecha del pedido de la tabla pedido, para clientes cuyo teléfono empiece con '442' y hayan realizado pedidos durante la última semana de cualquier año.
-
-7. Recupera el nombre del producto de la tabla producto, la cantidad de piezas de la tabla detalle_pedido y el nombre del cliente de la tabla cliente, para compras donde el cliente tiene un correo de 'outlook.com' y la cantidad de productos es mayor a 5.
-
-8. Recupera el nombre del cliente de la tabla cliente, el total del pedido de la tabla pedido y el método de pago de la tabla pago, para clientes que pagaron con 'Tarjeta' y cuyo nombre de cliente tiene más de 15 caracteres.
-
-9. Recupera el nombre del producto de la tabla producto, la cantidad de la tabla detalle_pedido y el día de la semana del pedido de la tabla pedido, para productos de la categoría 'Salud' vendidos en días 'Wednesday' o 'Friday'.
-
-10. Recupera el nombre del producto en mayúsculas de la tabla producto, el nombre de la categoría de la tabla categoria y la cantidad de la tabla detalle_pedido, para productos cuyo stock es menor a 10 unidades pero han sido solicitados en cantidades mayores a 5 en un mismo detalle
-
-11. Recupera el nombre completo concatenado del cliente de la tabla cliente, su antigüedad de registro en días de la tabla cliente y el total del pedido de la tabla pedido, para clientes registrados hace más de 500 días que realizaron pedidos durante el mes actual.
-
-12. Recupera el nombre del producto de la tabla producto, el precio de la tabla producto y el subtotal del detalle de la tabla detalle_pedido, para productos cuyo precio restando un 10% de descuento sea mayor a 1000 y el detalle del pedido pertenezca a un pedido realizado durante la noche (entre las 22:00 y las 23:59).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-1. Recupera la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados, junto con su puesto y salario.
-
-2. Recupera la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados, junto con los puestos, los salarios y los ids de sus departamentos. Incluye a los empleados que no hayan tenido una asignación. Devuelve el resultado ordenado primero por id del deparmento y luego por la concatenación, ambas de forma ascendente.
-
-3. Recupera el nombre (convertido a mayúsculas) y la ubicación del departamento, junto con la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados que hayan tenido asignaciones en cada departamento. Incluye los deparmentos que no tengan empleados asignados. Devuelve el resultado ordenado primero por nombre del departamento de forma descendente y luego por la concatenación de forma ascendente.
-
-4. Recupera el nombre (convertido a mayúsculas) y la ubicación del departamento, la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados, la fecha de inicio y el puesto de cada empleado. Solo para el departamento con nombre 'Recursos Humanos'. Incluye el nombre del departamento aunque no tenga empleados. Ordena el resultado por la concatenación de forma ascendente y luego por el salario de forma descendente.
-
-5. Recupera el nombre (convertido a mayúsculas) y la ubicación del departamento, la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados, el año, el mes, el día de la fecha de inicio y el puesto de cada empleado. Solo para los departamentos que tengan en su nombre la palabra 'ventas' y que los empleados tengan salarios mayores a $10,000.00. Ordena el resultado por nombre del departamento, luego por el salario y finalmente por la concatenación, todas de forma descendete.
-
-6. Recupera el nombre del departamento, el salario promedio, el salario mínimo y el salario máximo de los empleados que hayan trabajado en él. Solo para el departamento con nombre 'Recursos Humanos'. Incluye el departamento aunque no tenga empleados. Redondea a dos decimales.
-
-7. Recupera el salario mínimo, el salario máximo y el salario promedio de las asignaciones que haya tenido el empleado con correo electrónico 'jgh@gmail.com'. Redondea a dos decimales.
-
-8. Recupera los nombres de los distintos puestos que hay en el departamento de 'Recursos Humanos'.
-
-9. Recupera el salario mínimo, el salario máximo y el salario promedio de las asignaciones del departamento de 'Recursos Humanos' con fechas de inicio en el 2023. Redondea a dos decimales.
-
-10. Recupera los distintos nombres de departamentos en los hayan trabajado empleados que tengan el apellido paterno o materno 'López' (alguno de los dos).
-
-11. Recupera el promedio de días entre la fecha de inicio y la fecha actual para todos los empleados con asignaciones en el departamento de recursos humanos. Redondea a dos decimales.
-
-12. Recupera el número de trabajadores que iniciaron a trabajar en el 2023 en los departamentos que tengan la palabra 'ventas' en su nombre.
----------------------------------------------------------------------------------------------------
-05 - En la base de conferencias:
-1. Recupera la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes, junto con el id del evento y la hora de llegada para el evento con id = 1. Devuelve el resultado ordenado por hora de llegada de forma ascendente. Limita el resultado a solo 10 registros.
-
-2. Recupera la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes, junto con el id del evento y la hora de llegada a todos los eventos que haya asistido cada estudiante. Incluye los estudiantes que no hayan asistido a eventos. Devuelve el resultado ordenado por el id del evento y luego por la concatenación, ambas de forma ascendente.
-
-3. Recupera el nombre (convertido a mayúsculas), la fecha, la hora, el lugar y el ponente de los eventos, junto con el id del estudiante y la hora llegada de todos los estudiantes que hayan asistido a cada evento. Incluye los eventos que no tengan asistencias. Devuelve el resultado ordenado por fecha de forma ascendente y luego por el id del estudiante en forma descendente.
-
-4. Recupera el nombre(convertido a mayúsculas), la fecha, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento. Incluye los eventos que no tengan asistencia. Devuelve el resultado ordenado por fecha, luego por hora, luego por lugar, y al último por la concatenación, todas de forma ascendente.
-
-5. Recupera el nombre, la fecha, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento. Incluye los estudiantes que no hayan asistido a eventos. Devuelve el resultado ordenado por la concatenación de forma ascendente, luego por la fecha, luego por la hora, ambas de forma descendente y al final por el nombre del evento de forma ascendente.
-
-6. Recupera el nombre, el año, el nombre del mes y el día, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento. Solo para los eventos realizados a las 10.00h de marzo de cualquier año. Incluye los eventos que no tengan asistencias. Devuelve el resultado ordenado por fecha de forma descendente, y luego por la concatenación de forma ascendente.
-
-7. Recupera el nombre, la fecha, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento. Solo para los eventos con duración entre 45 y 60 minutos, y para los estudiantes cuyo apellido paterno o maternos termine en 'ez'. Incluye los eventos que no tengan asistencias. Devuelve el resultado ordenado por fecha de forma descendente, y luego por la concatenación de forma ascendente.
-
-8. Recupera el nombre, la fecha, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento. Solo para los estudiantes que tengan hora de llegada con más de 10 minutos posterior a la hora de inicio del evento. Devuelve el resultado ordenado por fecha de forma descendente, y luego por la concatenación de forma ascendente.
-
-9. Recupera los distintos nombres de los eventos a los que hayan asistido estudiantes de la carrera LISC.
-
-10. Recupera el número de asistencias a eventos que tenga el estudiante con correo 'jtg@ugto.mx'.
-
-11. Recupera el promedio de la duración de todas las asistencias a eventos de los estudiantes de la carrera LIDIA, redondea a dos decimales.
-
-12. Recupera el número de eventos a los que llegó más de 10 minutos después el estudiante con correo 'jtg@ugto.mx'.
----------------------------------------------------------------------------------------------------
-06 - En la base de la clínica:
-1. Recupera la concatenación de (nombre, ap_pat, ap_mat) y el teléfono de los pacientes; la fecha_hora de sus citas; la concatenación de (nombre, ap_pat, ap_mat), la especialidad, consultorio y honorarios de los médicos que tienen esas citas. Incluye a los pacientes que no tengan citas. Devuelve el resultado ordenado primero por fecha_hora de la cita de forma descendente, luego por la concatenación del paciente y finalmente por la concatenación del médico, ambas de forma ascendente.
-
-2. Recupera la concatenación de (nombre, ap_pat, ap_mat), la especialidad, consultorio y honorarios de los médicos, junto con el año, el mes, el nombre del mes, el día y la hora de sus citas. Incluye a los médicos que no tengan citas. Solo para los médicos de especialidad 'Dermatología' y citas con fechas de 2023. Devuelve el resultado ordenado por (mes, día) de forma descendente.
-
-3. Recupera todos los atributos del paciente con id = 1, junto con todos los atributos de sus citas y todos los atributos de los médicos asociados a esas citas. Devuelve el resultado ordenado primero por fecha_hora de la cita, y luego por especialidad del médico, ambas de forma ascendente.
-
-4. Recupera la concatenación de (nombre, ap_pat, ap_mat) y el teléfono de los pacientes; la fecha_hora y el diagnóstico de sus citas; la concatenación de (nombre, ap_pat, ap_mat), la especialidad, consultorio y honorarios de los médicos que tienen esas citas. Solo para los pacientes que tengan apellido paterno o materno 'López'. Incluye a los pacientes que no tengan citas. Devuelve le resultado ordenado por la fecha_hora de forma descendente.
-
-5. Recupera el número de citas que han ocurrido en marzo del 2023 para los médicos con especialidad 'General'.
-
-6. Recupera los honorarios mínimos, máximos y promedio de los médicos que tuvieron citas en marzo de cualquier año. Redondea a dos decimales.
-
-7. Recupera los honorarios mínimos, máximos y promedio de los médicos de la especialidad 'Dermatología' que tuvieron citas en el 2023. Redondea a dos decimales.
-
-8. Recupera la mínima diferencia de días entre las fechas de las citas y la fecha actual, para las citas de los pacientes que tengan el apellido paterno o materno 'López'.
-
-9. Recupera los distintos consultorios de los médicos que han atendido citas en 2023.
-
-10. Recupera las distintas combinaciones de (año, nombre del mes) para las citas de los médicos con especialidad 'Cardiología'.
-
-11. Recupera los honorarios mínimos, máximos y promedio que ha pagado el paciente con correo electrónico 'ght@gmail.com' en las citas que tuvo en el año 2023.
-
-12. Recupera las distintas concatenación de (nombre, ap_pat, ap_mat) y especialidad de los médicos con los que ha tenido citas el paciente con correo 'ght@gmail.com'.
----------------------------------------------------------------------------------------------------
-07 - En la base de las transferencias:
-1. Recupera la concatenación de (nombre, ap_pat, ap_mat), la dirección y el teléfono de los clientes, junto con el número, la fecha de apertura, el tipo y el saldo de sus cuentas. Incluye a los clientes que no tengan cuentas. Devuelve el resultado ordenado primero por fecha de apertura de forma descendente, y luego por la concatenación de forma ascendente.
-
-2. Recupera el id, la concatenación de (nombre, ap_pat, ap_mat) y el teléfono de los clientes; el número, el tipo y el saldo de sus cuentas; la fecha_hora, el monto, la referencia, el id de la cuenta origan y el id de la cuenta destino de las transferencias hechas por los clientes (cuenta origen). Incluye a las cuentas que no tengan transferencias. Devuelve el resultado ordenado primero por número de cuenta de forma ascendente, luego por el monto y finalmente por la fecha_hora de la transferencia, ambos de forma descendente.
-
-3. Recupera el número, la clabe, el tipo y el saldo de las cuentas, junto con la fecha_hora, el concepto, la referencia, el medio y el monto de las transferencias hechas a cada cuenta (cuenta destino). Solo para las cuentas de tipo 'empresarial'. Devuelve el resultado ordenado por fecha_hora de forma descendente.
-
-4. Recupera el monto mínimo, el monto máximo, el monto promedio y la suma total de los montos de las transferencias hechas en el 2023 hacia las cuentas de tipo 'empresarial' (destino).
-
-5. Recupera el saldo promedio de las cuentas de tipo personal de los clientes que hayan nacido en junio de cualquier año.
-
-6. Recupera el número de cuentas que hay de clientes que tengan teléfono iniciando en '464'.
-
-7. Recupera el número de transferencias hechas a cuentas de clientes que tengan teléfono iniciando en '464'.
-
-8. Recupera el monto mínimo, el monto máximo y el monto promedio de las transferencias hechas a través de la 'app' a cuentas de tipo 'empresarial' cuyos dueños (clientes) hayan nacido en octubre de cualquier año.
-
-9. Recupera el monto máximo de las transferencias hechas a través de la 'web' por los clientes que tengan el apellido paterno o materno 'López'.
-
-10. Recupera las distintas cuentas de tipo 'personal' que hayan hecho transferencias en el 2023 por un monto mayor a $15,000.00
+# --------------------------------------------------------------------
+# 04 - En la base del prestamos: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
+#
+# 1. Recupera el nombre del cliente, monto del préstamo y días de retraso para préstamos cuya fecha de vencimiento ya pasó y el monto supera los $5,000.
+#
+# 2. Recupera el correo del cliente, el monto del pago y el método, para pagos realizados por 'Transferencia' en préstamos con tasa mayor al 10%.
+#
+# 3. Recupera el nombre del cliente, el monto del préstamo y el interés anual calculado (monto * tasa / 100) redondeado a 2 decimales, para préstamos iniciados este año.
+#
+# 4. Recupera el nombre del cliente, la fecha del pago y el nombre del día para pagos de más de $2,000 realizados en los últimos 60 días.
+#
+# 5. Recupera la dirección del cliente, el monto del pago y el año del préstamo, para pagos en 'Efectivo' asociados a préstamos vencidos.
+#
+# 6. Recupera el nombre del cliente, la fecha de vencimiento y el número de semana, para préstamos que vencen en la semana actual.
+#
+# 7. Recupera el nombre y teléfono del cliente junto al monto pagado formateado a miles con dos decimales, para pagos realizados en el mes de 'March'.
+#
+# 8. Recupera el id del préstamo, el monto del préstamo, el monto del pago y el porcentaje que representa el pago (pago/préstamo*100), para pagos menores al 10% del préstamo.
+#
+# 9. Recupera el nombre del cliente, el teléfono y la fecha de inicio del préstamo, para clientes cuyo nombre empieza con 'R' o 'S' y pidieron más de $10,000.
+#
+# 10. Recupera el nombre del cliente, la fecha de vencimiento del préstamo y el monto del préstamo con un recargo del 5% (monto * 1.05), para préstamos con más de 90 días de vencidos.
+#
+# 11. Recupera el nombre del cliente, el monto del préstamo y el mes de vencimiento, para préstamos que vencen en 'November' o 'December', ordenado por monto de mayor a menor.
+#
+# 12. Recupera el nombre del cliente, teléfono, monto del préstamo, fecha de vencimiento del préstamo y fecha del pago, para pagos realizados después del vencimiento, ordenado por fecha de pago.
+#
+# 13. Recupera el nombre del cliente, monto del pago, nombre del día del pago, monto del préstamo y tasa del préstamo, para pagos realizados en 'Monday' de préstamos entre 5,000 y 15,000.
+#
+# 14. Recupera el nombre del cliente, teléfono del cliente, monto del préstamo, monto del pago y porcentaje del pago con respecto al monto del préstamo, para pagos menores al 5% del total del préstamo, ordenado por nombre
+#
+# 15. Recupera el nombre del cliente, teléfono del cliente, fecha de vencimiento, días restantes para el vencimiento y monto del préstamo, para préstamos que vencen en los próximos 15 días a partir de hoy.
+#
+# --------------------------------------------------------------------
+# 06 - En la base de la gestión de empleados: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
+#
+# 1. Recupera el nombre completo concatenado del empleado, el salario del puesto y el piso del departamento, para empleados con salario > 15,000 en el piso '2', ordenado por salario.
+#
+# 2. Recupera el nombre completo concatenado del empleado, la fecha de la asistencia y la hora de entrada de la asistencia, para entradas después de las 09:00 AM en el mes actual del año actual.
+#
+# 3. Recupera el nombre completo concatenado del empleado, el nombre del puesto del puesto y los años de antigüedad, para puestos que iniciaron hace más de 5 años.
+#
+# 4. Recupera el correo en minúsculas del empleado, el teléfono del empleado, el nombre del puesto  y el nombre del departamento, para puestos que contengan la palabra 'Gerente' o 'Director'.
+#
+# 5. Recupera el nombre completo concatenado del empleado, la fecha de la asistencia y las horas estimadas de estancia (Salida - Entrada), para registros de asistencia donde la salida ocurrió después de las 18:00 horas.
+#
+# 6. Recupera el nombre completo concatenado del empleado, el salario actual del puesto y el salario con un 10% de aumento (pue * 1.1) con formato de miles redondeado a 2 decimales, para departamentos cuyo nombre tenga más de 10 caracteres.
+#
+# 7. Recupera el nombre completo concatenado del empleado, el nombre del puesto y la fecha de fin del puesto, para puestos donde la fecha de fin no es nula.
+#
+# 8. Recupera el nombre completo concatenado del empleado, el nombre del día de la semana de la asistencia y el piso del departamento, para registros de asistencias realizadas en sábado o domingo.
+#
+# 9. Recupera el nombre completo concatenado del empleado, el correo del empleado y la ubicación del departamento, para departamentos cuya descripción contenga 'Mantenimiento' o 'Limpieza'.
+#
+# 10. Recupera el nombre completo concatenado del empleado, la hora de salida de la asistencia y el piso del departamento, para horas de salida registradas después de las 22:00 horas.
+#
+# --------------------------------------------------------------------
+# 07 - En la base de conferencias:
+#
+# 1. Recupera el nombre completo concatenado del estudiante de la tabla estudiante y el nombre de la carrera en mayúsculas de la tabla carrera, para aquellos alumnos cuya carrera pertenece a la división 'DCIS' y su correo no contiene la extensión '.com', ordenado por el apellido paterno del estudiante.
+#
+# 2. Recupera el nombre completo concatenado del estudiante de la tabla estudiante, la hora de llegada de la tabla asistencia y el nombre de la conferencia de la tabla conferencia, para las asistencias donde la llegada fue después de las 11:00 AM y la conferencia ocurrió en el año 2025.
+#
+# 3. Recupera el nombre de la conferencia de la tabla conferencia, el ponente de la tabla conferencia y la hora de llegada de la tabla asistencia, para eventos realizados donde el ponente tenga un nombre que empiece con 'Dr.' o 'Mtro.'.
+#
+# 4. Recupera el título de la conferencia de la tabla conferencia, el lugar de la tabla conferencia y el nombre del estudiante de la tabla estudiante, para conferencias con duración mayor a 2 horas y estudiantes cuyo apellido materno sea nulo.
+#
+# 5. Recupera la abreviatura de la división de la tabla carrera, el nombre de la carrera de la tabla carrera y el correo modificado (reemplazando @ por [at]) de la tabla estudiante, para carreras con abreviaturas de exactamente 4 caracteres.
+#
+# 6. Recupera el nombre del ponente de la tabla conferencia, la fecha de la tabla conferencia y la hora de llegada de la tabla asistencia, para asistencias registradas en el día 'Monday' de cualquier semana del año actual.
+#
+# 7. Recupera el nombre de la conferencia de la tabla conferencia y la diferencia de días hasta hoy de la tabla conferencia, para eventos que ya ocurrieron y cuyo lugar sea 'Aula 101', ordenado por fecha descendente.
+#
+# 8. Recupera el nombre completo concatenado del estudiante de la tabla estudiante, la sede de la tabla carrera y la hora de llegada de la tabla asistencia, para estudiantes de 'LISC' que llegaron antes de las 09:00 AM.
+#
+# 9. Recupera el nombre completo concatenado del estudiante, su división de las tablas estudiante y carrera, y la fecha de llegada (usando la fecha de la conferencia) de la tabla conferencia, para alumnos cuyo nombre empieza con 'A', 'E' o 'I'.
+#
+# 10. Recupera el nombre completo del estudiante (concatenado) de la tabla estudiante, la sede de la tabla carrera y el lugar de la conferencia de la tabla conferencia, para estudiantes cuya carrera tiene un nombre de más de 25 caracteres y asistieron a conferencias en un 'Aula' durante el mes de 'October'.
+#
+# --------------------------------------------------------------------
+# 08 - En la base de la clínica: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
+#
+# 1. Recupera el nombre completo concatenado del paciente de la tabla paciente, su fecha de nacimiento de la tabla paciente, el diagnóstico de la tabla cita y el nombre del médico de la tabla medico, para citas realizadas en el año actual donde el diagnóstico contenga la palabra 'Diabetes' y los honorarios del médico sean mayores a 600, ordenado por fecha.
+#
+# 2. Recupera el nombre del medicamento de la tabla medicamento, sus sustancias activas en minúsculas de la tabla medicamento, la dosis de la tabla receta y el diagnóstico de la tabla cita, para pacientes que recibieron una receta cuya frecuencia sea 'Cada 8 horas' y el medicamento contenga 'Ácido' en su nombre.
+#
+# 3. Recupera el nombre del médico de la tabla medico, su especialidad en mayúsculas de la tabla medico, los honorarios formateados a moneda sin decimales de la tabla medico y el resumen de la cita de la tabla cita, para médicos de la especialidad 'Cardiología' u 'Oncología' con honorarios entre 800 y 2000, ordenado por honorarios.
+#
+# 4. Recupera el nombre del paciente de la tabla paciente, la edad estimada en años de la tabla paciente, y la fecha de la cita de la tabla cita, para pacientes que nacieron antes de 1975 y cuya cita fue programada en un día 'Monday'.
+#
+# 5. Recupera el correo modificado del paciente (reemplazando '@' por '[at]') de la tabla paciente, el teléfono de la tabla paciente y el diagnóstico de la tabla cita, para citas ocurridas en los últimos 30 días donde el diagnóstico no sea 'Checkup'.
+#
+# 6. Recupera el nombre del medicamento de la tabla medicamento, su presentación de la tabla medicamento, la frecuencia de la tabla receta y el nombre del médico de la tabla medico, para médicos cuyos honorarios son menores a 800 y recetaron presentaciones en 'Tabletas'.
+#
+# 7. Recupera el nombre del paciente de la tabla paciente, el nombre del medicamento de la tabla medicamento y la dosis de la tabla receta, para medicamentos cuyas sustancias activas contengan 'Paracetamol' y el paciente sea hombre ('H').
+#
+# 8. Recupera el nombre completo del médico de la tabla medico, la fecha de la cita de la tabla cita y el nombre del paciente de la tabla paciente, para citas donde la diferencia de días entre la fecha de la cita y hoy sea mayor a 365 días.
+#
+# 9. Recupera el nombre del paciente de la tabla paciente, su teléfono de la tabla paciente y el nombre del medicamento de la tabla medicamento que le han recetado a cada uno, usando un RIGHT JOIN para asegurar que aparezcan todos los medicamentos, incluso si no han sido recetados en ninguna cita aún.
+#
+# 10. Recupera el nombre completo concatenado del paciente de la tabla paciente, la fecha de la cita de la tabla cita y el nombre del médico en mayúsculas de la tabla medico, para pacientes atendidos en 'Cardiología' cuya cita fue programada en el año 2025 y el médico tiene honorarios superiores a 500, ordenado por fecha de cita.
+#
+# 11. Recupera el nombre del médico de la tabla medico, sus honorarios con un descuento del 15% (en formato de miles redondeado a 0 decimales) de la tabla medico y la fecha de la cita de la tabla cita, para citas ocurridas en fin de semana (sábado o domingo) y médicos cuya especialidad sea 'General' o 'Pediatría'.
+#
+# --------------------------------------------------------------------
+# 09 - En la base de banco: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
+#
+#
+# 1. Recupera el nombre del cliente (concatenado) de la tabla cliente, el número de cuenta de la tabla cuenta y el nombre de la sucursal en mayúsculas de la tabla sucursal, para cuentas abiertas en el año 2023 cuya sucursal se encuentre en una dirección que contenga la palabra 'Centro' y el saldo sea superior a 50000, ordenado por saldo de forma descendente.
+#
+# 2. Recupera el nombre completo concatenado del cliente de la tabla cliente, su RFC de la tabla cliente y el tipo de cuenta de la tabla cuenta, para clientes que nacieron antes de 1980 y tienen cuentas de tipo 'Empresarial'.
+#
+# 3. Recupera el número de tarjeta de la tabla tarjeta, su estado de la tabla tarjeta y el saldo de la tabla cuenta, para tarjetas que vencen en los próximos 6 meses y pertenecen a cuentas con saldos menores a 1000.
+#
+# 4. Recupera el monto de la transferencia de la tabla transferencia, el concepto de la tabla transferencia y el número de la cuenta origen de la tabla cuenta, para transferencias exitosas enviadas por el medio 'App' con montos superiores a 10000 y conceptos que no sean nulos.
+#
+# 5. Recupera el tipo de movimiento de la tabla movimiento, el monto de la tabla movimiento y el nombre del cliente de la tabla cliente, para retiros realizados en fin de semana (sábado o domingo) por montos mayores a 5000 de clientes con correos de 'gmail.com'.
+#
+# 6. Recupera el nombre del cliente de la tabla cliente, la antigüedad en días de su cuenta de la tabla cuenta y el saldo de la tabla cuenta, para cuentas abiertas hace más de 5 años.
+#
+# 7. Recupera el número de tarjeta enmascarado (reemplazando los primeros 12 dígitos por '*') de la tabla tarjeta, el CVV de la tabla tarjeta y el nombre del cliente de la tabla cliente, para tarjetas en estado 'Bloqueada' vinculadas a clientes que no tienen RFC registrado.
+#
+# 8. Recupera el nombre de la sucursal de la tabla sucursal, el nombre compleot del cliente de la tabla cliente y el mes de apertura de la cuenta de la tabla cuenta, para cuentas cuya sucursal tenga las palabras 'Norte' o 'Sur'.
+#
+# 9. Recupera el nombre completo del cliente de la tabla cliente, el correo de la tabla cliente y el tipo de movimiento de la tabla movimiento, para clientes que realizaron movimientos sin concepto registrado durante el mes de 'January'.
+#
+# 10. Recupera el monto de la transferencia de la tabla transferencia, el nombre del cliente origen de la tabla cliente y el nombre del cliente destino de la tabla cliente, para transferencias exitosas mayores a 20000 entre cuentas personales.
+#
+# --------------------------------------------------------------------
+# 10 - En la base de tienda: Todos los precios, montos, totales y subtotales deben estar formateados a moneda y redondeados a 2 decimales.
+#
+# 1. Recupera el nombre del producto en minúsculas de la tabla producto, su precio de la tabla producto y el nombre de la categoría de la tabla categoria, para productos con precio mayor a 2000 que pertenezcan a categorías con descripciones que no sean nulas.
+#
+# 2. Recupera el nombre del producto de la tabla producto, el precio de la tabla producto y el nombre de la categoría en mayúsculas de la tabla categoria, para productos con un stock menor a 50 unidades pertenecientes a categorías que no incluyan la palabra 'Ratón' en su nombre, ordenado por precio.
+#
+# 3. Recupera el nombre del cliente de la tabla cliente, el total del pedido de la tabla pedido y la fecha del pedido de la tabla pedido, para pedidos realizados en el año actual cuyo monto total sea superior a 500 y el cliente se haya registrado antes del año 2024.
+#
+# 4. Recupera el nombre del producto de la tabla producto, su descripción reemplazando 'dañado' por 'reparado' de la tabla producto y la cantidad solicitada de la tabla detalle_pedido, para pedidos donde la cantidad sea mayor a 10 piezas y el producto tenga un precio entre 100 y 1000.
+#
+# 5. Recupera el nombre del cliente de la tabla cliente, el id de la tabla pedido, el método de pago de la tabla pago y el monto del pago, para pagos realizados por 'Transferencia' en un día 'Monday' con un monto que sea exactamente igual al total del pedido registrado.
+#
+# 6. Recupera el correo del cliente en minúsculas de la tabla cliente, el teléfono de la tabla cliente y la fecha del pedido de la tabla pedido, para clientes cuyo teléfono empiece con '442' y hayan realizado pedidos durante la última semana de cualquier año.
+#
+# 7. Recupera el nombre del producto de la tabla producto, la cantidad de piezas de la tabla detalle_pedido y el nombre del cliente de la tabla cliente, para compras donde el cliente tiene un correo de 'outlook.com' y la cantidad de productos es mayor a 5.
+#
+# 8. Recupera el nombre del cliente de la tabla cliente, el total del pedido de la tabla pedido y el método de pago de la tabla pago, para clientes que pagaron con 'Tarjeta' y cuyo nombre de cliente tiene más de 15 caracteres.
+#
+# 9. Recupera el nombre del producto de la tabla producto, la cantidad de la tabla detalle_pedido y el día de la semana del pedido de la tabla pedido, para productos de la categoría 'Salud' vendidos en días 'Wednesday' o 'Friday'.
+#
+# 10. Recupera el nombre del producto en mayúsculas de la tabla producto, el nombre de la categoría de la tabla categoria y la cantidad de la tabla detalle_pedido, para productos cuyo stock es menor a 10 unidades pero han sido solicitados en cantidades mayores a 5 en un mismo detalle
+#
+# 11. Recupera el nombre completo concatenado del cliente de la tabla cliente, su antigüedad de registro en días de la tabla cliente y el total del pedido de la tabla pedido, para clientes registrados hace más de 500 días que realizaron pedidos durante el mes actual.
+#
+# 12. Recupera el nombre del producto de la tabla producto, el precio de la tabla producto y el subtotal del detalle de la tabla detalle_pedido, para productos cuyo precio restando un 10% de descuento sea mayor a 1000 y el detalle del pedido pertenezca a un pedido realizado durante la noche (entre las 22:00 y las 23:59).
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+# 1. Recupera la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados, junto con su puesto y salario.
+#
+# 2. Recupera la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados, junto con los puestos, los salarios y los ids de sus departamentos. Incluye a los empleados que no hayan tenido una asignación. Devuelve el resultado ordenado primero por id del deparmento y luego por la concatenación, ambas de forma ascendente.
+#
+# 3. Recupera el nombre (convertido a mayúsculas) y la ubicación del departamento, junto con la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados que hayan tenido asignaciones en cada departamento. Incluye los deparmentos que no tengan empleados asignados. Devuelve el resultado ordenado primero por nombre del departamento de forma descendente y luego por la concatenación de forma ascendente.
+#
+# 4. Recupera el nombre (convertido a mayúsculas) y la ubicación del departamento, la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados, la fecha de inicio y el puesto de cada empleado. Solo para el departamento con nombre 'Recursos Humanos'. Incluye el nombre del departamento aunque no tenga empleados. Ordena el resultado por la concatenación de forma ascendente y luego por el salario de forma descendente.
+#
+# 5. Recupera el nombre (convertido a mayúsculas) y la ubicación del departamento, la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados, el año, el mes, el día de la fecha de inicio y el puesto de cada empleado. Solo para los departamentos que tengan en su nombre la palabra 'ventas' y que los empleados tengan salarios mayores a $10,000.00. Ordena el resultado por nombre del departamento, luego por el salario y finalmente por la concatenación, todas de forma descendete.
+#
+# 6. Recupera el nombre del departamento, el salario promedio, el salario mínimo y el salario máximo de los empleados que hayan trabajado en él. Solo para el departamento con nombre 'Recursos Humanos'. Incluye el departamento aunque no tenga empleados. Redondea a dos decimales.
+#
+# 7. Recupera el salario mínimo, el salario máximo y el salario promedio de las asignaciones que haya tenido el empleado con correo electrónico 'jgh@gmail.com'. Redondea a dos decimales.
+#
+# 8. Recupera los nombres de los distintos puestos que hay en el departamento de 'Recursos Humanos'.
+#
+# 9. Recupera el salario mínimo, el salario máximo y el salario promedio de las asignaciones del departamento de 'Recursos Humanos' con fechas de inicio en el 2023. Redondea a dos decimales.
+#
+# 10. Recupera los distintos nombres de departamentos en los hayan trabajado empleados que tengan el apellido paterno o materno 'López' (alguno de los dos).
+#
+# 11. Recupera el promedio de días entre la fecha de inicio y la fecha actual para todos los empleados con asignaciones en el departamento de recursos humanos. Redondea a dos decimales.
+#
+# 12. Recupera el número de trabajadores que iniciaron a trabajar en el 2023 en los departamentos que tengan la palabra 'ventas' en su nombre.
+# ---------------------------------------------------------------------------------------------------
+# 05 - En la base de conferencias:
+# 1. Recupera la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes, junto con el id del evento y la hora de llegada para el evento con id = 1. Devuelve el resultado ordenado por hora de llegada de forma ascendente. Limita el resultado a solo 10 registros.
+#
+# 2. Recupera la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes, junto con el id del evento y la hora de llegada a todos los eventos que haya asistido cada estudiante. Incluye los estudiantes que no hayan asistido a eventos. Devuelve el resultado ordenado por el id del evento y luego por la concatenación, ambas de forma ascendente.
+#
+# 3. Recupera el nombre (convertido a mayúsculas), la fecha, la hora, el lugar y el ponente de los eventos, junto con el id del estudiante y la hora llegada de todos los estudiantes que hayan asistido a cada evento. Incluye los eventos que no tengan asistencias. Devuelve el resultado ordenado por fecha de forma ascendente y luego por el id del estudiante en forma descendente.
+#
+# 4. Recupera el nombre(convertido a mayúsculas), la fecha, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento. Incluye los eventos que no tengan asistencia. Devuelve el resultado ordenado por fecha, luego por hora, luego por lugar, y al último por la concatenación, todas de forma ascendente.
+#
+# 5. Recupera el nombre, la fecha, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento. Incluye los estudiantes que no hayan asistido a eventos. Devuelve el resultado ordenado por la concatenación de forma ascendente, luego por la fecha, luego por la hora, ambas de forma descendente y al final por el nombre del evento de forma ascendente.
+#
+# 6. Recupera el nombre, el año, el nombre del mes y el día, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento. Solo para los eventos realizados a las 10.00h de marzo de cualquier año. Incluye los eventos que no tengan asistencias. Devuelve el resultado ordenado por fecha de forma descendente, y luego por la concatenación de forma ascendente.
+#
+# 7. Recupera el nombre, la fecha, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento. Solo para los eventos con duración entre 45 y 60 minutos, y para los estudiantes cuyo apellido paterno o maternos termine en 'ez'. Incluye los eventos que no tengan asistencias. Devuelve el resultado ordenado por fecha de forma descendente, y luego por la concatenación de forma ascendente.
+#
+# 8. Recupera el nombre, la fecha, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento. Solo para los estudiantes que tengan hora de llegada con más de 10 minutos posterior a la hora de inicio del evento. Devuelve el resultado ordenado por fecha de forma descendente, y luego por la concatenación de forma ascendente.
+#
+# 9. Recupera los distintos nombres de los eventos a los que hayan asistido estudiantes de la carrera LISC.
+#
+# 10. Recupera el número de asistencias a eventos que tenga el estudiante con correo 'jtg@ugto.mx'.
+#
+# 11. Recupera el promedio de la duración de todas las asistencias a eventos de los estudiantes de la carrera LIDIA, redondea a dos decimales.
+#
+# 12. Recupera el número de eventos a los que llegó más de 10 minutos después el estudiante con correo 'jtg@ugto.mx'.
+# ---------------------------------------------------------------------------------------------------
+# 06 - En la base de la clínica:
+# 1. Recupera la concatenación de (nombre, ap_pat, ap_mat) y el teléfono de los pacientes; la fecha_hora de sus citas; la concatenación de (nombre, ap_pat, ap_mat), la especialidad, consultorio y honorarios de los médicos que tienen esas citas. Incluye a los pacientes que no tengan citas. Devuelve el resultado ordenado primero por fecha_hora de la cita de forma descendente, luego por la concatenación del paciente y finalmente por la concatenación del médico, ambas de forma ascendente.
+#
+# 2. Recupera la concatenación de (nombre, ap_pat, ap_mat), la especialidad, consultorio y honorarios de los médicos, junto con el año, el mes, el nombre del mes, el día y la hora de sus citas. Incluye a los médicos que no tengan citas. Solo para los médicos de especialidad 'Dermatología' y citas con fechas de 2023. Devuelve el resultado ordenado por (mes, día) de forma descendente.
+#
+# 3. Recupera todos los atributos del paciente con id = 1, junto con todos los atributos de sus citas y todos los atributos de los médicos asociados a esas citas. Devuelve el resultado ordenado primero por fecha_hora de la cita, y luego por especialidad del médico, ambas de forma ascendente.
+#
+# 4. Recupera la concatenación de (nombre, ap_pat, ap_mat) y el teléfono de los pacientes; la fecha_hora y el diagnóstico de sus citas; la concatenación de (nombre, ap_pat, ap_mat), la especialidad, consultorio y honorarios de los médicos que tienen esas citas. Solo para los pacientes que tengan apellido paterno o materno 'López'. Incluye a los pacientes que no tengan citas. Devuelve le resultado ordenado por la fecha_hora de forma descendente.
+#
+# 5. Recupera el número de citas que han ocurrido en marzo del 2023 para los médicos con especialidad 'General'.
+#
+# 6. Recupera los honorarios mínimos, máximos y promedio de los médicos que tuvieron citas en marzo de cualquier año. Redondea a dos decimales.
+#
+# 7. Recupera los honorarios mínimos, máximos y promedio de los médicos de la especialidad 'Dermatología' que tuvieron citas en el 2023. Redondea a dos decimales.
+#
+# 8. Recupera la mínima diferencia de días entre las fechas de las citas y la fecha actual, para las citas de los pacientes que tengan el apellido paterno o materno 'López'.
+#
+# 9. Recupera los distintos consultorios de los médicos que han atendido citas en 2023.
+#
+# 10. Recupera las distintas combinaciones de (año, nombre del mes) para las citas de los médicos con especialidad 'Cardiología'.
+#
+# 11. Recupera los honorarios mínimos, máximos y promedio que ha pagado el paciente con correo electrónico 'ght@gmail.com' en las citas que tuvo en el año 2023.
+#
+# 12. Recupera las distintas concatenación de (nombre, ap_pat, ap_mat) y especialidad de los médicos con los que ha tenido citas el paciente con correo 'ght@gmail.com'.
+# ---------------------------------------------------------------------------------------------------
+# 07 - En la base de las transferencias:
+# 1. Recupera la concatenación de (nombre, ap_pat, ap_mat), la dirección y el teléfono de los clientes, junto con el número, la fecha de apertura, el tipo y el saldo de sus cuentas. Incluye a los clientes que no tengan cuentas. Devuelve el resultado ordenado primero por fecha de apertura de forma descendente, y luego por la concatenación de forma ascendente.
+#
+# 2. Recupera el id, la concatenación de (nombre, ap_pat, ap_mat) y el teléfono de los clientes; el número, el tipo y el saldo de sus cuentas; la fecha_hora, el monto, la referencia, el id de la cuenta origan y el id de la cuenta destino de las transferencias hechas por los clientes (cuenta origen). Incluye a las cuentas que no tengan transferencias. Devuelve el resultado ordenado primero por número de cuenta de forma ascendente, luego por el monto y finalmente por la fecha_hora de la transferencia, ambos de forma descendente.
+#
+# 3. Recupera el número, la clabe, el tipo y el saldo de las cuentas, junto con la fecha_hora, el concepto, la referencia, el medio y el monto de las transferencias hechas a cada cuenta (cuenta destino). Solo para las cuentas de tipo 'empresarial'. Devuelve el resultado ordenado por fecha_hora de forma descendente.
+#
+# 4. Recupera el monto mínimo, el monto máximo, el monto promedio y la suma total de los montos de las transferencias hechas en el 2023 hacia las cuentas de tipo 'empresarial' (destino).
+#
+# 5. Recupera el saldo promedio de las cuentas de tipo personal de los clientes que hayan nacido en junio de cualquier año.
+#
+# 6. Recupera el número de cuentas que hay de clientes que tengan teléfono iniciando en '464'.
+#
+# 7. Recupera el número de transferencias hechas a cuentas de clientes que tengan teléfono iniciando en '464'.
+#
+# 8. Recupera el monto mínimo, el monto máximo y el monto promedio de las transferencias hechas a través de la 'app' a cuentas de tipo 'empresarial' cuyos dueños (clientes) hayan nacido en octubre de cualquier año.
+#
+# 9. Recupera el monto máximo de las transferencias hechas a través de la 'web' por los clientes que tengan el apellido paterno o materno 'López'.
+#
+# 10. Recupera las distintas cuentas de tipo 'personal' que hayan hecho transferencias en el 2023 por un monto mayor a $15,000.00

@@ -12,14 +12,14 @@
 USE agenda;
 # 1. Recupera el promedio de la longitud de los nombres, redondeado a dos decimales, de contactos cuyo correo tenga más de 15 caracteres y su teléfono no empiece con '55' ni termine en '0'.
 
-SELECT ROUND(AVG(con_nombre), 2) AS prom
+SELECT ROUND(AVG(CHAR_LENGTH(con_nombre)), 2) AS prom
 FROM contacto
 WHERE ( CHAR_LENGTH(con_correo) > 15 && con_telefono NOT LIKE '55%' && con_telefono NOT LIKE '%0');
 
 # 2. Recupera cuántas citas únicas por lugar existen donde el nombre del lugar sea más largo que 10 caracteres y la cita ocurra entre enero y junio de 2025.
 SELECT COUNT(DISTINCT cit_lugar) AS conteo
 FROM cita
-WHERE ( CHAR_LENGTH(cit_lugar) > 10 && cit_fecha BETWEEN '2025-01-01' AND '2025-06-31');
+WHERE ( CHAR_LENGTH(cit_lugar) > 10 && cit_fecha BETWEEN '2025-01-01' AND '2025-06-30');
 
 # 3. Recupera la concatenación de nombre y teléfono, concatenados con un '***' entre cadenas, reemplazando los espacios del nombre por asteriscos,
 # de contactos con dominio '@gmail.com' y teléfonos que tengan el dígito '9' en cualquier posición.
@@ -30,12 +30,12 @@ WHERE (con_correo LIKE '%@gmail.com' AND con_telefono LIKE '%9%' );
 # 4. Recupera la longitud máxima de la dirección de los contactos cuyo nombre empiece con 'A' y su correo contenga al menos dos puntos ('.').
 SELECT MAX(CHAR_LENGTH(con_direccion)) AS max_len
 FROM contacto
-WHERE (con_nombre LIKE 'A%' AND con_correo LIKE '%.%');
+WHERE (con_nombre LIKE 'A%' AND con_correo LIKE '%.%.%');
 
 # 5. Recupera la suma de las longitudes de los correos de contactos cuyo nombre empiece y termine con la misma letra y tengan dirección registrada.
 SELECT SUM(CHAR_LENGTH(con_correo))
 FROM contacto
-WHERE ( SUBSTR(con_nombre,1,1) = SUBSTR( REVERSE(con_nombre),1 ,1) );
+WHERE ( SUBSTR(con_nombre,1,1) = SUBSTR( REVERSE(con_nombre),1 ,1) AND con_direccion IS NOT NULL AND con_direccion != '');
 
 # SELECT *
 # FROM contacto
@@ -47,6 +47,9 @@ SELECT UPPER(con_nombre) nombre,
 FROM contacto
 WHERE (con_telefono LIKE '442%' AND ( CHAR_LENGTH(con_nombre) - CHAR_LENGTH(REPLACE(con_nombre, ' ', '')) ) >= 3 );
 
+SELECT *
+    FROM contacto;
+
 # SELECT con_nombre,
 #        REPLACE(con_nombre, ' ', '') sin_espacio,
 #        CHAR_LENGTH(con_nombre) - CHAR_LENGTH(REPLACE(con_nombre, ' ', '')) diferencia
@@ -54,47 +57,145 @@ WHERE (con_telefono LIKE '442%' AND ( CHAR_LENGTH(con_nombre) - CHAR_LENGTH(REPL
 # ORDER BY diferencia DESC ;
 
 # 7. Recupera cuántos contactos tienen un correo con una longitud que es exactamente el doble de la longitud de su teléfono.
-#
+SELECT COUNT(*) as total
+    FROM contacto
+    WHERE ( CHAR_LENGTH(con_correo) = 2 * CHAR_LENGTH(con_telefono) );
+
+
 # 8. Recupera el nombre completo y la dirección en mayúsculas de contactos cuyo teléfono contenga tres veces el número '7' y su correo sea '@gmail.com'.
-#
+SELECT con_nombre AS nombre_completo,
+       UPPER(con_direccion) AS direccion
+    FROM contacto
+    WHERE ( (CHAR_LENGTH(con_telefono) - CHAR_LENGTH(REPLACE(con_telefono, '7', ''))) = 3 AND con_correo LIKE '%@gmail.com' );
+
+
 # 9. Recupera el nombre del día y la hora de las primeras 10 citas programadas para el año actual, ordenadas por fecha de forma ascendente.
-#
+SELECT DAYNAME(cit_fecha) dia,
+       cit_hora
+    FROM cita
+    WHERE (YEAR(cit_fecha) = YEAR(CURRENT_DATE) )
+    ORDER BY cit_fecha
+    LIMIT 10;
+
+
 # 10. Recupera cuántos días faltan o han pasado desde hoy hasta la fecha de las citas en la 'Plaza Cibeles, Irapuato', para citas de este mes.
-#
+SELECT DATEDIFF(CURRENT_DATE, cit_fecha) AS diferencia
+    FROM cita
+    WHERE (cit_lugar LIKE '%Plaza Cibeles, Irapuato%' AND MONTH(cit_fecha) = MONTH(CURRENT_DATE)); # %% en plaza cibeles porq puede ser el lugar un restaurante dentro, ej. Burger King Plaza Cibeles
+
+
+
 # 11. Recupera cuántas citas se realizaron en fin de semana ('Saturday', 'Sunday') y que hayan iniciado después de las 10:00:00.
-#
+SELECT COUNT(*) AS total
+    FROM cita
+    WHERE ( DAYNAME(cit_fecha) IN ('Saturday', 'Sunday') AND cit_hora > '10:00:00');
+
+
 # 12. Recupera el nombre del mes y el año de las citas donde el lugar contenga 'Salamanca' y la cita se haya registrado para una fecha posterior a la actual.
-#
+SELECT MONTHNAME(cit_fecha) AS mes,
+       YEAR(cit_fecha) AS anio
+    FROM cita
+    WHERE (cit_lugar LIKE '%Salamanca%' AND cit_fecha > CURRENT_DATE);
+
+
 # 13. Recupera la hora máxima y la hora mínima de las citas programadas para la próxima semana.
-#
+SELECT MAX(cit_hora) AS hora_max,
+       MIN(cit_hora) AS hora_min
+    FROM cita
+    WHERE (WEEKOFYEAR(cit_fecha) = WEEKOFYEAR(CURRENT_DATE) + 1);
+
+
 # 14. Recupera cuántas citas únicas por lugar existen para la semana actual del año.
-#
+SELECT COUNT(DISTINCT cit_lugar) AS n_unicas
+    FROM cita
+    WHERE (WEEKOFYEAR(cit_fecha) = WEEKOFYEAR(CURRENT_DATE));
+
+
 # 15. Recupera el lugar de la cita y la diferencia en días entre la fecha de la cita y el primer día de ese año (usando CONCAT para armar la fecha 'YYYY-01-01').
+SELECT cit_lugar,
+       DATEDIFF(cit_fecha, CONCAT(YEAR(cit_fecha), '-01-01') ) AS diferencia
+    FROM cita;
+
 # --------------------------------------------------------------------
 # 02 - En la base de las carreras:
+USE carreras;
+
 # 1. Recupera el año de ingreso y el promedio general restando 0.5 puntos (simulando una penalización) de los estudiantes cuyo apellido paterno, al ser invertido, empiece con 'A' o 'E'.
-#
+SELECT est_anio_ingreso,
+       (est_promedio_gral - 0.5) AS prom_penalizado
+    FROM estudiante
+    WHERE ( SUBSTR(REVERSE(est_ap_pat), 1, 1) IN ('A','E', 'a', 'e'));
+
+
 # 2. Recupera el número de estudiantes que tienen un apellido materno registrado (no nulo), cuyo correo tenga una longitud superior a 20 caracteres y se encuentren entre el semestre 5 y 8.
-#
+SELECT COUNT(*) AS conteo
+    FROM estudiante
+    WHERE ( (est_ap_mat IS NOT NULL) AND (CHAR_LENGTH(est_correo) > 20) AND (est_semestre BETWEEN 5 AND 8));
+
+
 # 3. Recupera una cadena que diga "Carrera: [Nombre] - División: [División]" (concatenando) en mayúsculas de aquellas carreras donde el nombre de la sede empiece y termine con la misma letra.
-#
-# 4. Recupera el promedio de promedios, redondeado a dos decimales, de los estudiantes que ingresaron hace más de 5 años respecto al año actual, usando DATEDIFF (suponiendo una fecha de ingreso al 1 de enero).
-#
+SELECT CONCAT_WS(' ', 'Carrera:', UPPER(car_nombre), '- División:',UPPER(car_division)) AS info
+    FROM carrera
+    WHERE ( SUBSTR(UPPER(car_sede), 1, 1) = SUBSTR(REVERSE(UPPER(car_sede)), 1, 1) );
+
+
+# 4. Recupera el promedio de promedios, redondeado a dos decimales, de los estudiantes que ingresaron hace más de 5 años respecto al año actual,
+# usando DATEDIFF (suponiendo una fecha de ingreso al 1 de enero).
+SELECT ROUND(AVG(est_promedio_gral), 2) AS promedio
+    FROM estudiante
+#     WHERE (DATEDIFF(CURRENT_DATE, CONCAT(est_anio_ingreso, '-01-01') ) > 5*365 );
+    WHERE (YEAR(CURRENT_DATE) - est_anio_ingreso >  5);
+
+
+
 # 5. Recupera el nombre del estudiante en minúsculas y la longitud de su correo para aquellos que lleven más de 10 semestres inscritos y cuyo nombre contenga la letra 'x' o 'z'.
-#
+
+SELECT LOWER(est_nombre) AS nombre,
+       CHAR_LENGTH(est_correo) AS long_correo
+    FROM estudiante
+    WHERE (est_semestre > 10 AND (est_nombre LIKE '%x%' OR est_nombre LIKE '%z%') );
+
 # 6. Recupera la suma total de los promedios de los estudiantes que están en un semestre par y cuyo año de ingreso sea menor al año actual - 2 años.
-#
-# 7. Recupera el nombre de la carrera reemplazando la palabra 'Ingeniería' por 'Ing.' y mostrando su abreviatura invertida, para registros de la sede 'Salamanca' que tengan una abreviatura de más de 4 letras.
-#
+SELECT SUM(est_promedio_gral) AS prom_todos
+    FROM estudiante
+    WHERE (est_semestre % 2 = 0 AND (est_anio_ingreso < YEAR(CURRENT_DATE) - 2) );
+
+
+# 7. Recupera el nombre de la carrera reemplazando la palabra 'Ingeniería' por 'Ing.' y mostrando su abreviatura invertida, para registros de la sede 'Salamanca'
+# que tengan una abreviatura de más de 4 letras.
+SELECT REPLACE(car_nombre, 'Ingeniería', 'Ing.') AS nombre,
+       REVERSE(car_abrv) AS abreviatura
+    FROM carrera
+    WHERE (car_sede = 'Salamanca');
+
+
 # 8. Recupera cuántas sedes distintas existen en la tabla carrera cuya longitud de nombre sea mayor a 10 caracteres y pertenezcan a las divisiones 'DCEA' o 'DICIS'.
-#
-# 9. Recupera el nombre completo en mayúsculas (concatenado) de los estudiantes cuyo promedio sea superior al promedio estático de 8.5 y que tengan un apellido paterno que empiece con 'S' pero no termine con 'z'.
-#
+SELECT COUNT(DISTINCT car_sede) AS conteo
+    FROM carrera
+    WHERE (CHAR_LENGTH(car_nombre) > 10 AND car_division IN ('DCEA', 'DICIS'));
+
+
+# 9. Recupera el nombre completo en mayúsculas (concatenado) de los estudiantes cuyo promedio sea superior al promedio estático de 8.5 y que tengan
+# un apellido paterno que empiece con 'S' pero no termine con 'z'.
+SELECT CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS full_name
+    FROM estudiante
+    WHERE (est_promedio_gral > 8.5 AND est_ap_pat LIKE 'S%' AND est_ap_pat NOT LIKE '%z');
+
+
 # 10. Recupera el promedio general más alto y el más bajo, formateados a un decimal, de los estudiantes que ingresaron antes del año 2024 y cuyo correo no pertenece al dominio '@gmail.com'.
+SELECT ROUND(MAX(est_promedio_gral), 1) AS max_prom,
+       ROUND(MIN(est_promedio_gral), 1) AS min_prom
+    FROM estudiante
+    WHERE (est_anio_ingreso < 2024 AND est_correo NOT LIKE '%@gmail.com');
+
+
 # --------------------------------------------------------------------
 # 03 - En la base del catálogo de libreria:
+
+
+
 # 1. Recupera el promedio de la longitud de los nombres de autores cuya nacionalidad no sea 'Mexicana' y que tengan la letra 'r' en su nombre al menos dos veces.
-#
+
 # 2. Recupera el nombre en mayúsculas y la nacionalidad invertida de los autores cuyo nombre empiece con 'A' o 'E' y tenga una longitud total par.
 #
 # 3. Recupera cuántas nacionalidades distintas existen donde el nombre del autor contenga el título 'Dr.' y su longitud (del nombre del autor) sea superior a 15 caracteres.

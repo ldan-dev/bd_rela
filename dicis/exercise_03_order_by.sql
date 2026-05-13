@@ -176,14 +176,29 @@ SELECT pag_monto,
     LIMIT 5, 12;
 
 
-# 3. Recupera el monto del préstamo y la tasa de interés de los 10 préstamos con intereses entre el 5% y el 12% que venzan antes de diciembre de 2026, ordenados por la tasa de interés más alta y luego por el monto de menor a mayor.
+# 3. Recupera el monto del préstamo y la tasa de interés de los 10 préstamos con intereses entre el 5% y el 12% que venzan antes de diciembre de 2026,
+# ordenados por la tasa de interés más alta y luego por el monto de menor a mayor.
+SELECT pre_monto,
+       pre_tasa_interes
+    FROM prestamo
+    WHERE ((pre_tasa_interes BETWEEN 5.0 AND 12.00) AND pre_fecha_vencimiento < '2026-12-01' )
+    LIMIT 10;
+
+
+# 4. Recupera una cadena concatenada (nombre y teléfono) de los 8 clientes que tengan un código de área '442' (usando los primeros 3 dígitos del teléfono)
+# y vivan en un 'Fraccionamiento', ordenados por nombre de forma descendente.
+SELECT CONCAT(cli_nombre, ' ', cli_telefono) AS datos
+    FROM cliente
+    WHERE ( SUBSTR(cli_telefono, 1, 3) AND cli_direccion LIKE '%Fraccionamiento%')
+    ORDER BY cli_nombre DESC
+    LIMIT 8;
+
+
+# 5. Recupera el monto y la fecha de inicio de 10 préstamos de al menos $20,000 MXN que hayan iniciado específicamente en el mes de marzo (usando la posición del mes en la fecha),
+# ordenados de la fecha más reciente a la más antigua, omitiendo los primeros 2 registros.
 
 
 
-# 4. Recupera una cadena concatenada (nombre y teléfono) de los 8 clientes que tengan un código de área '442' (usando los primeros 3 dígitos del teléfono) y vivan en un 'Fraccionamiento', ordenados por nombre de forma descendente.
-#
-# 5. Recupera el monto y la fecha de inicio de 10 préstamos de al menos $20,000 MXN que hayan iniciado específicamente en el mes de marzo (usando la posición del mes en la fecha), ordenados de la fecha más reciente a la más antigua, omitiendo los primeros 2 registros.
-#
 # 6. Recupera el nombre y el correo de los 12 primeros clientes cuyo nombre comience con 'R' y su teléfono pertenezca a la lada '33' (usando los primeros dos dígitos), ordenados por correo de forma ascendente.
 #
 # 7. Recupera el monto y la tasa de interés de 7 préstamos con una tasa superior al 10% y un monto menor a $15,000 MXN, ordenados por monto de forma descendente y por tasa de forma ascendente, saltando los primeros 4 registros.
