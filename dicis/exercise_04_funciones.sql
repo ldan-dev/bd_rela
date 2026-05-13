@@ -191,52 +191,144 @@ SELECT ROUND(MAX(est_promedio_gral), 1) AS max_prom,
 
 # --------------------------------------------------------------------
 # 03 - En la base del catálogo de libreria:
-
-
+USE libreria;
 
 # 1. Recupera el promedio de la longitud de los nombres de autores cuya nacionalidad no sea 'Mexicana' y que tengan la letra 'r' en su nombre al menos dos veces.
+SELECT AVG(CHAR_LENGTH(aut_nombre)) AS prom_lo
+    FROM autor
+    WHERE (aut_nacionalidad != 'México' AND (CHAR_LENGTH(LOWER(aut_nombre)) - CHAR_LENGTH(REPLACE(LOWER(aut_nombre), 'r', ''))) >=2  );
+    # dividir entre CHAR_LENGTH('r') si se busca más de 1 caracter, sino, se puede omitir);
+
+SELECT * FROM autor;
 
 # 2. Recupera el nombre en mayúsculas y la nacionalidad invertida de los autores cuyo nombre empiece con 'A' o 'E' y tenga una longitud total par.
-#
+SELECT UPPER(aut_nombre) AS nombre,
+       REVERSE(aut_nacionalidad) AS nacionalidad
+    FROM autor
+    WHERE ((aut_nombre LIKE 'A%' OR aut_nombre LIKE 'E%') AND CHAR_LENGTH(aut_nombre) % 2 = 0);
+
+
 # 3. Recupera cuántas nacionalidades distintas existen donde el nombre del autor contenga el título 'Dr.' y su longitud (del nombre del autor) sea superior a 15 caracteres.
-#
+SELECT COUNT(DISTINCT aut_nacionalidad) AS conteo
+    FROM autor
+    WHERE (aut_nombre LIKE '%Dr.%' AND CHAR_LENGTH(aut_nombre) > 15);
+
+
 # 4. Recupera la longitud máxima del nombre de las editoriales cuyo país tenga exactamente 6 letras y el teléfono no contenga el dígito '0'.
-#
+SELECT MAX(CHAR_LENGTH(ed_nombre)) AS maxima
+    FROM editorial
+    WHERE (CHAR_LENGTH(ed_pais) = 6 AND ed_telefono NOT LIKE '%0%');
+
+
 # 5. Recupera el título del libro en mayúsculas y el año de publicación restando 10 años, para libros publicados después del año 2000 con títulos de más de 30 caracteres.
-#
+SELECT UPPER(li_titulo) AS titulo,
+       (li_anio_publicacion - 10) AS anio
+    FROM libro
+    WHERE (li_anio_publicacion > 2000 AND CHAR_LENGTH(li_titulo) > 30);
+
+
 # 6. Recupera el total de libros cuyo título contenga la palabra 'Amor' o 'Misterio' y hayan sido publicados en un año bisiesto (divisibles por 4).
-#
+SELECT COUNT(*) conteo
+    FROM libro
+    WHERE ((li_titulo LIKE '%Amor%' OR li_titulo LIKE '%Misterio%') AND li_anio_publicacion % 4 = 0);
+
 # 7. Recupera el año de publicación promedio, redondeado a cero decimales, de los libros cuyo título empiece con 'El' o 'La' y termine con la letra 's'.
-#
+SELECT ROUND(AVG(li_anio_publicacion)) AS promedio
+    FROM libro
+    WHERE ((li_titulo LIKE 'El%' OR li_titulo LIKE 'La%') AND li_titulo LIKE '%s' );
+
+
 # 8. Recupera una cadena que diga "Publicado el: [Mes]" (usando MONTHNAME) y el año, de los libros publicados hace más de 20 años respecto al año actual.
-#
+SELECT *
+    FROM libro; # como se hace si anio_publicacion es YEAR? no tiene mes!
+
+
 # 9. Recupera la suma total de caracteres de todos los títulos de libros publicados entre 1990 y 2010 que incluyan la palabra 'Historia'.
-#
+SELECT SUM(CHAR_LENGTH(li_titulo)) AS total
+    FROM libro
+    WHERE ((li_anio_publicacion BETWEEN 1990 AND 2010) AND li_titulo LIKE '%Historia%');
+
+
 # 10. Recupera el total de autores cuya nacionalidad sea 'Estadounidense' y su nombre contenga exactamente un punto (ej. iniciales).
+SELECT COUNT(*) AS total
+    FROM autor
+    WHERE (aut_nacionalidad = 'Estados Unidos' AND (CHAR_LENGTH(aut_nombre) - CHAR_LENGTH(REPLACE(aut_nombre, '.', ''))) = 1  );
+
+
+
 # --------------------------------------------------------------------
 # 04 - En la base del prestamos:
+USE prestamos;
+
 # 1. Recupera el nombre en mayúsculas y el correo reemplazando '.com' por '.mx', para clientes cuya dirección contenga la palabra 'Avenida' y su nombre sea mayor a 15 caracteres.
-#
+SELECT UPPER(cli_nombre) AS nombre,
+       REPLACE(cli_correo, '.com', '.mx') AS correo
+    FROM cliente
+    WHERE (cli_direccion LIKE '%Avenida%' AND CHAR_LENGTH(cli_nombre) > 15);
+
+
 # 2. Recupera el promedio de la tasa de interés, de préstamos que iniciaron en el año actual y cuyo monto es superior a $50,000 MXN.
-#
+SELECT AVG(pre_tasa_interes) AS prom_tasa
+    FROM prestamo
+    WHERE ( YEAR(pre_fecha_inicio) = YEAR(CURRENT_DATE) AND pre_monto > 50000 );
+
+
 # 3. Recupera la diferencia de días (latencia) entre la fecha de inicio y vencimiento para préstamos que vencen en el mes de 'December' con una tasa mayor al 10%.
-#
+SELECT DATEDIFF(pre_fecha_vencimiento, pre_fecha_inicio) AS latencia
+    FROM prestamo
+    WHERE (MONTHNAME(pre_fecha_vencimiento) = 'December' AND pre_tasa_interes > 10);
+
 # 4. Recupera el monto máximo de préstamos cuya fecha de inicio haya sido un 'Monday' o 'Friday' y el interés sea el valor por defecto (5.00).
-#
+SELECT MAX(pre_monto) AS max_monto
+    FROM prestamo
+    WHERE (DAYNAME(pre_fecha_inicio) IN ('Monday', 'Friday') AND pre_tasa_interes = 5.00);
+
+
 # 5. Recupera una nueva fecha de vencimiento sumando 6 meses a los préstamos que vencen este mes, siempre que el monto sea menor a $5,000 MXN.
-#
+SELECT ( DATE_ADD(pre_fecha_vencimiento, INTERVAL 6 MONTH) ) AS nueva_fecha
+    FROM prestamo
+    WHERE ( MONTH(pre_fecha_vencimiento) = MONTH(CURRENT_DATE) AND YEAR(pre_fecha_vencimiento) = YEAR(CURRENT_DATE) AND pre_monto < 5000);
+
+
 # 6. Recupera la suma de montos de préstamos que iniciaron en la primera semana del año (semana 1) 2026 y tienen un interés entero.
-#
+SELECT SUM(pre_monto) AS suma
+    FROM prestamo
+    WHERE (WEEKOFYEAR(pre_fecha_inicio) = 1 AND YEAR(pre_fecha_inicio) = 2026 AND pre_tasa_interes = ROUND(pre_tasa_interes) );
+
+
 # 7. Recupera el año y nombre del mes de inicio concatenados de préstamos cuyo vencimiento sea posterior al año 2027 y el monto sea un número par.
-#
+SELECT CONCAT_WS(' ', YEAR(pre_fecha_inicio), MONTHNAME(pre_fecha_inicio) ) AS anio_mes
+    FROM prestamo
+    WHERE ( YEAR(pre_fecha_vencimiento) > 2027 AND pre_monto % 2 = 0);
+
 # 8. Recupera el interés proyectado (Monto * Tasa / 100) redondeado a dos decimales para préstamos que vencen en menos de 30 días desde hoy.
-#
+SELECT ROUND(pre_monto * pre_tasa_interes / 100, 2) AS interes_proyectado
+    FROM prestamo
+#     WHERE ( DATEDIFF(CURRENT_DATE, pre_fecha_vencimiento) < 30 );
+    WHERE ( pre_fecha_vencimiento BETWEEN CURRENT_DATE AND DATE_ADD(CURRENT_DATE, INTERVAL 30 DAY ) < 30 );
+
+
 # 9. Recupera el monto del pago formateado a moneda y el nombre del día en que se realizó, para pagos hechos con 'Tarjeta' que no fueron en domingo.
-#
+SELECT FORMAT(pag_monto, 2) AS monto,
+       DAYNAME(pag_fecha) AS dia_inicio
+    FROM pago
+    WHERE (pag_metodo = 'Tarjeta' AND DAYOFWEEK(pag_fecha) != 1); # 1 = sunday
+
+
 # 10. Recupera el monto mínimo y máximo de los pagos realizados en el último trimestre del año 2025.
-#
+SELECT MIN(pag_monto) AS minimo,
+       MAX(pag_monto) AS maximo
+    FROM pago
+    WHERE ( DAYOFYEAR(pag_fecha) > 2 * DAYOFYEAR('2025-12-31') / 3 AND YEAR(pag_fecha) = 2025); # ultimo trimestre, osea debe ser mayor a 2/3 de los días
+#     WHERE ( QUARTER(pag_fecha) = 4 AND YEAR(pag_fecha) = 2025); # ultimo trimestre, osea debe ser mayor a 2/3 de los días
+
+
 # 11. Recupera el promedio de pagos realizados en la semana 52 de cualquier año, redondeado entero.
-#
+SELECT ROUND(AVG(pag_monto)) AS prom_pago
+    FROM pago
+    WHERE ( WEEKOFYEAR(pag_fecha) = 52 );
+
+
 # --------------------------------------------------------------------
 # 05 - En la base del catálogo de películas:
 #
