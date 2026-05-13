@@ -305,7 +305,8 @@ SELECT CONCAT_WS(' ', YEAR(pre_fecha_inicio), MONTHNAME(pre_fecha_inicio) ) AS a
 SELECT ROUND(pre_monto * pre_tasa_interes / 100, 2) AS interes_proyectado
     FROM prestamo
 #     WHERE ( DATEDIFF(CURRENT_DATE, pre_fecha_vencimiento) < 30 );
-    WHERE ( pre_fecha_vencimiento BETWEEN CURRENT_DATE AND DATE_ADD(CURRENT_DATE, INTERVAL 30 DAY ) < 30 );
+#     WHERE ( pre_fecha_vencimiento BETWEEN CURRENT_DATE AND DATE_ADD(CURRENT_DATE, INTERVAL 30 DAY ) < 30 );
+    WHERE pre_fecha_vencimiento BETWEEN CURRENT_DATE AND DATE_ADD(CURRENT_DATE, INTERVAL 30 DAY);
 
 
 # 9. Recupera el monto del pago formateado a moneda y el nombre del día en que se realizó, para pagos hechos con 'Tarjeta' que no fueron en domingo.
@@ -331,37 +332,100 @@ SELECT ROUND(AVG(pag_monto)) AS prom_pago
 
 # --------------------------------------------------------------------
 # 05 - En la base del catálogo de películas:
-#
+USE catalogo_peliculas;
+
 # 1. Recupera el conteo de películas cuyo mes de fecha de estreno corresponde al mes actual.
-#
+SELECT COUNT(*) AS conteo
+    FROM pelicula
+    WHERE ( MONTH(pel_fecha_estreno) = MONTH(CURRENT_DATE) );
+
 # 2. Recupera el promedio de duración en horas, redondeado a dos decimales, de las películas de 'Acción' cuya clasificación no sea 'D' y cuyo título contenga más de 10 caracteres.
-#
+SELECT ROUND(AVG(pel_duracion), 2) AS promedio
+    FROM pelicula
+    WHERE (pel_genero = 'Acción' AND pel_clasificacion != 'D' AND CHAR_LENGTH(pel_titulo) > 10);
+
+# SELECT * FROM pelicula;
+
 # 3. Recupera el título en mayúsculas y la fecha de estreno proyectada (sumando 6 meses con DATE_ADD) para películas dirigidas por alguien cuyo nombre empiece con 'S' y estrenadas en un lunes.
-#
+SELECT UPPER(pel_titulo) AS titulo,
+       DATE_ADD(pel_fecha_estreno, INTERVAL 6 MONTH) AS estreno_proyectado
+    FROM pelicula
+    WHERE (pel_director LIKE 'S%' AND DAYOFWEEK(pel_fecha_estreno) = 2); # 2 -> lunes
+
+
 # 4. Recupera cuántos géneros distintos existen para películas con una duración superior a las 2 horas y cuya sinopsis mencione la palabra 'historia' (sin importar mayúsculas).
-#
+SELECT COUNT(DISTINCT pel_genero) AS generos
+    FROM pelicula
+    WHERE (pel_duracion > '2:00:00' AND LOWER(pel_sinopsis) LIKE '%historia%');
+
+
 # 5. Recupera el nombre del mes de estreno y la semana del año para películas de 'Drama' donde el título tenga una longitud par y el director no tenga la cadena 'Smith'.
-#
+SELECT MONTHNAME(pel_fecha_estreno) AS mes,
+       WEEKOFYEAR(pel_fecha_estreno) AS sem_anio
+    FROM pelicula
+    WHERE (pel_genero = 'Drama' AND CHAR_LENGTH(pel_titulo) % 2 = 0 AND pel_director NOT LIKE '%Smith%');
+
+
 # 6. Recupera la longitud máxima del nombre real de actores de género 'M' (Mujer) cuya nacionalidad sea 'México' o 'España' y que hayan nacido antes de 1985.
-#
+SELECT MAX(CHAR_LENGTH(act_nombre_real)) AS max_len
+    FROM actor
+    WHERE (act_genero = 'M' AND act_pais IN ('México', 'España') AND YEAR(act_fecha_nacimiento) < 1985 );
+
+
 # 7. Recupera el nombre artístico en minúsculas y la edad aproximada en años de actores cuyo nombre real sea diferente al artístico.
-#
+SELECT LOWER(act_nombre) AS nom_artistico,
+       ROUND(DATEDIFF(CURRENT_DATE , act_fecha_nacimiento ) / 365) AS edad_aprox
+    FROM actor
+    WHERE (act_nombre_real != act_nombre);
+
+
 # 8. Recupera cuántos países únicos hay registrados para actores cuyo nombre termina en 'A' y que nacieron en un fin de semana (Saturday o Sunday).
-#
+SELECT COUNT(DISTINCT act_pais) AS paises_dis
+    FROM actor
+    WHERE (act_nombre LIKE '%A' AND DAYNAME(act_fecha_nacimiento) IN ('Saturday', 'Sunday'));
+#    WHERE (act_nombre LIKE '%A' AND DAYOFWEEK(act_fecha_nacimiento) IN (1, 7));
+
+
 # 9. Recupera la suma de la longitud de todos los nombres artísticos de actores cuyo nombre artístico contenga el título 'Jr.' y su fecha de nacimiento sea anterior a 1990.
-#
+SELECT SUM(CHAR_LENGTH(act_nombre)) AS sum_len
+    FROM actor
+    WHERE (act_nombre LIKE '%Jr.%' AND YEAR(act_fecha_nacimiento) < 1990);
+
 # 10. Recupera el salario promedio, formateado a dos decimales y con separadores de miles, de los personajes de categoría 'Protagónico' cuyo salario sea superior a 1,000,000 USD.
-#
+SELECT FORMAT(AVG(ele_salario), 2) AS sal_prom
+    FROM elenco
+    WHERE (ele_categoria = 'Protagónico' AND ele_salario > 1000000);
+
+
 # 11. Recupera el personaje en mayúsculas y el salario con un incremento del 15% para aquellos roles de 'Soporte' cuyo nombre de personaje empiece con 'M'.
-#
+SELECT UPPER(ele_personaje) AS personaje,
+       (ele_salario * 1.15) AS sal_extra
+    FROM elenco
+    WHERE (ele_categoria = 'Soporte' AND ele_personaje LIKE 'M%');
+
+
 # 12. Recupera la suma total de salarios de los personajes de categoría 'Extra' donde el nombre del personaje tenga más de 15 caracteres y el salario sea un múltiplo exacto de 1,000.
-#
+SELECT SUM(ele_salario) AS total
+    FROM elenco
+    WHERE (ele_categoria = 'Extra' AND CHAR_LENGTH(ele_personaje) > 15 AND ele_salario % 1000 = 0);
+
 # 13. Recupera el personaje reemplazando cualquier mención de 'Dr.' por 'Doctor' y el salario redondeado a la unidad más cercana, para salarios entre 50,000 y 500,000 USD.
-#
+SELECT REPLACE(ele_personaje, 'Dr.', 'Doctor') AS personaje,
+       ROUND(ele_salario) AS salario
+    FROM elenco
+    WHERE ( ele_salario BETWEEN 50000 AND 500000 );
+
+
 # 14. Recupera cuántos personajes de 'Soporte' tienen nombres de longitud impar.
+SELECT COUNT(*) AS total
+    FROM elenco
+    WHERE (ele_categoria = 'Soporte' AND CHAR_LENGTH(ele_personaje) % 2 != 0);
+
+
 # --------------------------------------------------------------------
 # 06 - En la base de la gestión de empleados:
-#
+USE gestion_empleados;
+
 # 1. Recupera el total las entradas registradas después de las 09:00:00 en días que no sean fin de semana del año actual
 #
 # 2. Recupera el promedio de horas trabajadas (diferencia entre salida y entrada) de las asistencias que ocurrieron en la semana 10 del año 2026.
