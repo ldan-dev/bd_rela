@@ -427,29 +427,85 @@ SELECT COUNT(*) AS total
 USE gestion_empleados;
 
 # 1. Recupera el total las entradas registradas después de las 09:00:00 en días que no sean fin de semana del año actual
-#
+SELECT COUNT(*) AS n_entradas
+    FROM asistencia
+    WHERE (asi_hora_entrada > '09:00:00' AND YEAR(asi_fecha) = 2026 AND DAYNAME(asi_fecha) NOT IN ('Saturday', 'Sunday'));
+
+
 # 2. Recupera el promedio de horas trabajadas (diferencia entre salida y entrada) de las asistencias que ocurrieron en la semana 10 del año 2026.
-#
+# SELECT (AVG( DATEDIFF(asi_hora_salida, asi_hora_entrada) ) / 24) AS prom_horas
+SELECT AVG( HOUR(asi_hora_salida) - HOUR(asi_hora_entrada) ) AS prom_horas
+    FROM asistencia
+    WHERE (WEEKOFYEAR(asi_fecha) = 10 AND YEAR(asi_fecha) = 2026);
+
+
 # 3. Recupera el nombre del mes en mayúsculas y la hora de entrada de registros donde la entrada fue antes de las 07:30:00 y la salida después de las 18:00:00.
-#
+SELECT UPPER(MONTHNAME(asi_fecha)) AS mes,
+       asi_hora_entrada
+    FROM asistencia
+    WHERE (asi_hora_entrada < '07:30:00' AND asi_hora_salida > '18:00:00');
+
+
 # 4. Recupera la hora de entrada más tardía (máxima) de las asistencias registradas en un 'Friday' que hayan tenido una duración menor a 5 horas.
-#
+SELECT MAX(asi_hora_entrada) AS h_max
+    FROM asistencia
+    WHERE ( DAYNAME(asi_fecha) = 'Friday' AND (HOUR(asi_hora_salida) - HOUR(asi_hora_entrada)) < 5 );
+
+
 # 5. Recupera cuántos días únicos de asistencia existen donde la salida se registró después de las 20:00:00
-#
+SELECT COUNT(DISTINCT asi_fecha) AS n_unicos
+    FROM asistencia
+    WHERE (asi_hora_salida > '20:00:00' );
+
 # 6. Recupera el año y el número de semana de asistencias donde la hora de salida sea nula o la diferencia de tiempo sea exactamente de 8 horas.
-#
+SELECT YEAR(asi_fecha) AS anio,
+       asi_hora_salida,
+       asi_hora_entrada,
+       WEEKOFYEAR(asi_fecha) AS n_semana
+    FROM asistencia
+    WHERE (asi_hora_salida IS NULL OR (HOUR(asi_hora_salida) - HOUR(asi_hora_entrada) = 8) );
+#     WHERE (asi_hora_salida IS NULL OR DATEDIFF(asi_hora_salida, asi_hora_entrada)/24 = 8 );
+
+
+
 # 7. Recupera el total de horas (solo las horas) de entrada (valor numérico) de los registros que caen en un 'Tuesday' y pertenecen al año 2025.
-#
+SELECT SUM(HOUR(asi_hora_entrada)) AS h_total
+    FROM asistencia
+    WHERE ( DAYNAME(asi_fecha) = 'Tuesday' AND YEAR(asi_fecha) = 2025);
+
+
 # 8. Recupera el salario promedio mensual, redondeado a dos decimales, de los puestos que contienen la palabra 'Sistemas' y no tienen una fecha de fin definida.
-#
+SELECT ROUND(AVG(pue_salario), 2) AS prom_mensual
+    FROM puesto
+    WHERE (pue_nombre LIKE '%Sistemas%' AND pue_fecha_fin IS NULL);
+
+
 # 9. Recupera el nombre del puesto en minúsculas y el salario formateado con un incremento del 12% para aquellos que iniciaron hace más de 500 días
-#
+SELECT LOWER(pue_nombre) AS puesto,
+       FORMAT(pue_salario * 1.12, 2) AS salario_nuevo
+    FROM puesto
+     WHERE (DATEDIFF(CURRENT_DATE, pue_fecha_inicio) > 500);
+#     WHERE (DATEDIFF(pue_fecha_fin, pue_fecha_inicio) > 500);
+
+
 # 10. Recupera la suma de salarios de los puestos cuyo nombre empiece con 'Auxiliar' o 'Asistente' y su salario sea un número par.
-#
+SELECT SUM(pue_salario) AS suma
+    FROM puesto
+    WHERE ( (pue_nombre LIKE 'Auxiliar%' OR pue_nombre LIKE 'Asistente%') AND pue_salario % 2 = 0);
+
+
 # 11. Recupera el nombre del puesto reemplazando 'Jefe' por 'Líder' y mostrando la fecha de inicio sumándole 1 año.
-#
+SELECT REPLACE(pue_nombre, 'Jefe', 'Líder') AS puesto,
+       DATE_ADD(pue_fecha_inicio, INTERVAL 1 YEAR ) AS fecha
+    FROM puesto;
+
+
 # 12. Recupera cuántos nombres de puestos únicos existen que hayan iniciado en el primer semestre de 2026 y cuyo salario sea inferior a $15,000 MXN.
-#
+SELECT COUNT(DISTINCT pue_nombre) n_unicos
+    FROM puesto
+    WHERE ( YEAR(pue_fecha_inicio) = 2026 AND (pue_fecha_inicio BETWEEN '2026-01-01' AND '2026-06-30') AND pue_salario < 15000 );
+
+
 # --------------------------------------------------------------------
 # 07 - En la base de conferencias:
 #
