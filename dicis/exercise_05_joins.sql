@@ -286,32 +286,155 @@ FROM estudiante
 -- 03 - En la base del catálogo de libreria:
 USE libreria;
 
-
 -- 1. Recupera el nombre del autor en mayúsculas, su nacionalidad y el título del libro, para libros publicados después del año 2015 por autores de nacionalidad 'Mexicana'.
---
+SELECT UPPER(aut_nombre) AS nombre,
+       aut_nacionalidad,
+       li_titulo
+    FROM autor au
+    INNER JOIN libro li
+        ON au.aut_id = li.li_autor_id
+    WHERE (li.li_anio_publicacion > 2015 AND au.aut_nacionalidad = 'México');
+
+
 -- 2. Recupera el título, el nombre del autor y la edad del libro en años, para obras cuya edad sea mayor a 20 años, ordenado por antigüedad.
---
+SELECT li.li_titulo AS titulo,
+       au.aut_nombre AS nombre_aut,
+       (YEAR(CURRENT_DATE) - li_anio_publicacion) AS edad_libro
+    FROM autor au
+    INNER JOIN libro li
+        ON au.aut_id = li.li_autor_id
+    WHERE ( (YEAR(CURRENT_DATE) - li_anio_publicacion) > 20)
+    ORDER BY li_anio_publicacion;
+
+
+
 -- 3. Recupera el título, el año publicaión y el nombre de la editorial en minúsculas, para libros de autores con nombres de más de 15 caracteres y publicados en 'España'.
---
+# duda, en inner join no importa el orden aunque sean 3 joins verdad??
+SELECT lib.li_titulo,
+       lib.li_anio_publicacion,
+       LOWER(edi.ed_nombre) AS editorial
+    FROM libro lib
+    INNER JOIN editorial edi
+        ON lib.li_editorial_id = edi.ed_id
+    INNER JOIN autor au
+        ON lib.li_autor_id = au.aut_id
+    WHERE (CHAR_LENGTH(au.aut_nombre) > 15 AND edi.ed_pais = 'España');
+
+
 -- 4. Recupera el nombre de la editorial, el título del libro y el nombre del autor, para libros cuyo año de publicación sea par y la editorial no sea de 'México'.
---
+SELECT edi.ed_nombre,
+       lib.li_titulo,
+       au.aut_nombre
+	FROM libro lib
+    INNER JOIN editorial edi
+		ON lib.li_editorial_id = edi.ed_id
+    INNER JOIN autor au
+        ON lib.li_autor_id = au.aut_id
+    WHERE (li_anio_publicacion % 2 = 0 AND edi.ed_pais != 'México');
+
+
 -- 5. Recupera el título, el nombre del autor y el país de la editorial, donde el título tenga más caracteres que el nombre del autor.
---
+SELECT lib.li_titulo,
+       aut.aut_nombre,
+       edi.ed_pais
+	FROM libro lib
+    INNER JOIN autor aut
+		ON lib.li_autor_id = aut.aut_id
+    INNER JOIN editorial edi
+        ON edi.ed_id = lib.li_editorial_id
+    WHERE (CHAR_LENGTH(lib.li_titulo) > CHAR_LENGTH(aut.aut_nombre));
+
+
 -- 6. Recupera el título, el autor y el país de la editorial en mayúsculas, para libros publicados entre 1990 y 2010 por autores que no sean 'Estadounidense'.
---
+SELECT lib.li_titulo,
+       aut.aut_nombre,
+       UPPER(edi.ed_pais) AS pais
+	FROM libro lib
+    INNER JOIN autor aut
+		ON lib.li_autor_id = aut.aut_id
+    INNER JOIN libreria.editorial edi
+        ON edi.ed_id = lib.li_editorial_id
+    WHERE ((lib.li_anio_publicacion BETWEEN 1990 AND 2010) AND aut.aut_nacionalidad != 'Estados Unidos');
+
+
 -- 7. Recupera el título y el año de publicación incrementado en 50 años (para derechos de autor), filtrando por editoriales que tengan 'Press' en su nombre.
---
+SELECT lib.li_titulo,
+       (lib.li_anio_publicacion + 50) AS anio_derechos
+	FROM libro lib
+    INNER JOIN editorial edi
+		ON lib.li_editorial_id = edi.ed_id
+    WHERE (edi.ed_nombre LIKE '%Press%');
+
+
 -- 8. Recupera el nombre del autor, el nombre de la editorial y el título, para libros publicados en el siglo XXI (>= 2001) y de autores de México, Argentina y España.
---
+SELECT aut.aut_nombre,
+       edi.ed_nombre,
+       lib.li_titulo
+	FROM autor aut
+    INNER JOIN libro lib
+		ON aut.aut_id = lib.li_autor_id
+    INNER JOIN editorial edi
+        ON edi.ed_id = lib.li_editorial_id
+    WHERE (lib.li_anio_publicacion >= 2001 AND aut.aut_nacionalidad IN ('México', 'Argentina', 'España'));
+
+
 -- 9. Recupera el título, la editorial y la edad del libro en años, para libros cuyo título empiece con la misma letra que el país de la editorial.
---
+
+SELECT lib.li_titulo,
+       edi.ed_nombre AS nombre_editorial,
+       (YEAR(CURRENT_DATE) - lib.li_anio_publicacion) AS edad_libro
+	FROM libro lib
+    INNER JOIN editorial edi
+		ON lib.li_editorial_id = edi.ed_id
+    WHERE ( SUBSTR(lib.li_titulo, 1, 1) =SUBSTR(edi.ed_pais, 1, 1) );
+
+
 -- 10. Recupera el título en minúsculas y la nacionalidad del autor, para libros donde el título contenga palabras prohibidas 'amor' o 'el' y sean de editoriales no mexicanas.
---
+ # duda aqui, si se refiere a palabra, entonces el comodín lleva espacios?
+# ej. '% amor %' o '% el % ?? y con prohibida se refiere a que debe o No debe de estar?
+# le puse lower porque puede titularse por ej. Amor... con A mayuscula
+SELECT LOWER(lib.li_titulo) AS titulo,
+       aut.aut_nacionalidad
+	FROM libro lib
+    INNER JOIN autor aut
+		ON lib.li_autor_id = aut.aut_id
+    INNER JOIN libreria.editorial edi
+        ON edi.ed_id = lib.li_editorial_id
+    WHERE ( (LOWER(lib.li_titulo) LIKE '%amor%' OR LOWER(lib.li_titulo) LIKE '%el%') AND edi.ed_pais != 'México');
+
+
 -- 11. Recupera el nombre del autor, el título y la longitud del título, para libros con títulos de más de 50 caracteres, ordenado por longitud.
---
+SELECT aut.aut_nombre,
+       lib.li_titulo,
+       CHAR_LENGTH(lib.li_titulo) AS long_titulo
+	FROM libro lib
+    INNER JOIN autor aut
+		ON lib.li_autor_id = aut.aut_id
+    WHERE ( CHAR_LENGTH(lib.li_titulo) > 50 )
+    ORDER BY long_titulo; # no especifica si asc o desc en la desc. por eso lo dejo en asc (default)
+
+
 -- 12. Recupera el autor, el título y la editorial, donde el nombre del autor y el nombre de la editorial contengan la subcadena 'San'.
---
+SELECT aut.aut_nombre AS autor,
+       lib.li_titulo AS libro,
+       edi.ed_nombre AS editorial
+	FROM libro lib
+    INNER JOIN autor aut
+		ON lib.li_autor_id = aut.aut_id
+    INNER JOIN editorial edi ON
+        edi.ed_id = lib.li_editorial_id
+    WHERE (aut.aut_nombre LIKE '%San%' AND edi.ed_nombre LIKE '%San%');
+
+
 -- 13. Recupera el título, el autor y cuántos días han pasado desde el inicio del año de publicación hasta hoy. Ordena por número de días de forma descendente.
+SELECT lib.li_titulo AS titulo,
+       aut.aut_nombre AS autor,
+       (YEAR(CURRENT_DATE) - li_anio_publicacion)*365 AS dias_pasados
+#        DATEDIFF(CURRENT_DATE, CONCAT(lib.li_anio_publicacion, '-01-01') ) AS dias_pasados2 # si anio fuera en fecha (es year)
+	FROM libro lib
+    INNER JOIN autor aut
+		ON lib.li_autor_id = aut.aut_id
+    ORDER BY dias_pasados DESC ;
 
 
 # --------------------------------------------------------------------
