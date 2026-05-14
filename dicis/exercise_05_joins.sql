@@ -13,7 +13,7 @@
 USE agenda;
 
 -- 1. Recupera cuántas citas tienen los contactos cuyo teléfono empiece con '55' y la cita sea en un 'Monday'.
-SELECT COUNT(*)
+SELECT COUNT(*) AS conteo
     FROM cita
     INNER JOIN contacto
     ON cita.cit_con_id = contacto.con_id
@@ -29,7 +29,7 @@ SELECT CONCAT_WS(' ', con_nombre, con_direccion) AS datos
 
 
 -- 3. Recupera el promedio de días de latencia (DATEDIFF) entre la fecha actual y las citas de contactos cuyo nombre tenga más de 10 caracteres.
-SELECT AVG(DATEDIFF(CURDATE(), cit_fecha))
+SELECT AVG(DATEDIFF(CURDATE(), cit_fecha)) AS prom_latencia
     FROM cita
     INNER JOIN contacto
     ON cita.cit_con_id = contacto.con_id
@@ -100,7 +100,8 @@ SELECT con.con_nombre,
     ON cit.cit_con_id = con.con_id
     WHERE (con.con_correo LIKE '%.com' AND WEEKOFYEAR(cit.cit_fecha) = 1 );
 
-# SELECT CURRENT_TIME, ADDTIME(CURRENT_TIME, '1:00:00'), ADDDATE(CURRENT_TIME, INTERVAL 1 HOUR )
+
+# SELECT CURRENT_TIME, ADDTIME(CURRENT_TIME, '1:00:00'), ADDDATE(CURRENT_TIME, INTERVAL 1 HOUR );
 
 -- 10. Recupera el nombre y el lugar en minúsculas de contactos que tienen cita en una hora par y cuya dirección sea mayor a 30 caracteres.
 SELECT con_nombre,
@@ -128,10 +129,9 @@ SELECT DISTINCT con_nombre, cit_lugar
     CROSS JOIN contacto;
 
 
--- 13. Recupera el número de combinaciones de nombres de contacto con los lugares de las citas.
-SELECT COUNT(*)
-    FROM cita
-    CROSS JOIN contacto; # 4615
+
+
+
 
 -- 14. Recupera el número de combinaciones ÚNICAS de nombres de contacto con los lugares de las citas.
 SELECT COUNT(DISTINCT con_nombre, cit_lugar)
@@ -156,41 +156,137 @@ SELECT DISTINCT est_ap_pat, car_abrv
     CROSS JOIN estudiante;
 
 -- 2. Recupera el número de estudiantes en el semestre 4 de la carrera con abreviatura LIDIA.
-SELECT *
+SELECT COUNT(*) AS n_estudiantes
     FROM carrera
     JOIN estudiante
     ON carrera.car_id = estudiante.est_car_id
-    WHERE (car_abrv = 'LIDIA');
+    WHERE (car_abrv = 'LIDIA' AND est_semestre = 4);
 
-INSERT INTO estudiante (est_nombre, est_ap_pat, est_ap_mat, est_correo, est_semestre, est_anio_ingreso, est_promedio_gral, est_car_id)
-    VALUES  ('Leonardo Dani',)
 
 -- 3. Recupera todas las columnas de estudiantes y carreras (usando RIGHT JOIN) para ver carreras aunque no tengan alumnos, filtrando por sedes que terminen en 'a'.
---
+SELECT *
+    FROM estudiante es
+    RIGHT JOIN carrera car
+        ON car.car_id = es.est_car_id
+    WHERE (car_sede LIKE '%a')
+    ;
+
+# SELECT *
+# FROM estudiante;
+#
+SELECT *
+FROM carrera;
+
 -- 4. Recupera la división, la abreviatura, el promedio y el nombre completo del estudiante (concatenado), para la sede 'Celaya'.
---
+SELECT car_division,
+       car_abrv,
+       est_promedio_gral,
+       CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS full_name
+    FROM estudiante es
+    INNER JOIN carrera car
+        ON es.est_car_id = car.car_id
+    WHERE (car_sede = 'Celaya');
+
 -- 5. Recupera la sede, el correo y el semestre, para estudiantes de la carrera 'Ingeniería Civil' que no están en primer semestre.
---
+SELECT car_sede,
+       est_correo,
+       est_semestre
+    FROM estudiante
+    JOIN carrera car
+        ON estudiante.est_car_id = car.car_id
+    WHERE (car.car_nombre = 'Ingeniería Civil' AND est_semestre != 1);
+
+
 -- 6. Recupera la sede, el nombre completo del estudiante (concatenado) y el promedio redondeado a 0 decimales, ordenando por promedio de forma descendente, para la división 'DICIS'.
---
+SELECT car_sede,
+       CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS full_name,
+       ROUND(est_promedio_gral) AS promedio
+    FROM estudiante
+    JOIN carreras.carrera car
+        ON car.car_id = estudiante.est_car_id
+    WHERE (car_division = 'DICIS')
+    ORDER BY promedio DESC;
+
+
 -- 7. Recupera la abreviatura de la carrera, el nombre completo del estudiante (concatenado) y la longitud de su apellido materno, para casos donde el apellido paterno sea igual al materno.
---
--- 8. Recupera la división, el nombre completo del estudiante (concatenado) y la fecha estimada de graduación (sumando 4 años al ingreso), para estudiantes que no son de último semestre (menor a 9). Ordena por fecha estimada de forma descendente.
---
+SELECT car_abrv,
+       CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS full_name,
+       CHAR_LENGTH(est_ap_mat) AS len_ap_mat
+    FROM estudiante
+    INNER JOIN carreras.carrera car
+        ON car.car_id = estudiante.est_car_id
+    WHERE (est_ap_pat = est_ap_mat);
+
+
+-- 8. Recupera la división, el nombre completo del estudiante (concatenado) y la fecha estimada de graduación (sumando 4 años al ingreso),
+# para estudiantes que no son de último semestre (menor a 9). Ordena por fecha estimada de forma descendente.
+SELECT car_division,
+       CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS full_name,
+       (est_anio_ingreso + 4) AS anio_graduacion
+    FROM estudiante
+    INNER JOIN carreras.carrera
+        ON estudiante.est_car_id = carrera.car_id
+    WHERE (est_semestre < 9)
+    ORDER BY anio_graduacion DESC ;
+
+
 -- 9. Recupera la sede, el nombre completo del estudiante (concatenado) y la diferencia en años entre el ingreso y el año actual, para alumnos de la sede 'Salamanca' con promedio menor a 8.00.
---
--- 10. Recupera el nombre de la carrera, el nombre completo del estudiante (concatenado) y el promedio formateado a un decimal, de estudiantes cuya carrera pertenece a la división 'DCEA' y su nombre tiene más de 6 caracteres. Ordena por apellido paterno de forma ascendente.
---
+SELECT car_sede,
+       CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS full_name,
+       ( YEAR(CURRENT_DATE) - est_anio_ingreso) AS diferencia
+    FROM estudiante
+    INNER JOIN carrera
+        ON estudiante.est_car_id = carrera.car_id
+    WHERE (car_sede = 'Salamanca' AND est_promedio_gral < 8.00);
+
+
+-- 10. Recupera el nombre de la carrera, el nombre completo del estudiante (concatenado) y el promedio formateado a un decimal, de estudiantes cuya carrera pertenece a la
+# división 'DCEA' y su nombre tiene más de 6 caracteres. Ordena por apellido paterno de forma ascendente.
+SELECT car_nombre,
+       CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS full_name,
+       FORMAT(est_promedio_gral, 1) AS promedio
+    FROM estudiante
+    INNER JOIN carrera
+        ON estudiante.est_car_id = carrera.car_id
+    WHERE (car_division = 'DCEA' AND CHAR_LENGTH(est_nombre) > 6)
+    ORDER BY est_ap_pat; # ASC es el defaul
+
 -- 11. Recupera la abreviatura de la carrera, la división y el correo del estudiante en minúsculas, para estudiantes del semestre 5 al 8 cuyo promedio sea exactamente 8.50 o 9.50.
---
+SELECT car_abrv,
+       car_division,
+       LOWER(est_correo) AS correo
+    FROM estudiante
+    INNER JOIN carrera
+        ON car_id = estudiante.est_car_id
+    WHERE ((est_semestre BETWEEN 5 AND 8) AND est_promedio_gral IN (8.5, 9.5) );
+
+
 -- 12. Recupera el nombre de la carrera, la sede y el nombre completo del estudiante (concatenado) para aquellos con un promedio superior a 9.00 y que ingresaron antes del año 2023.
---
--- 1. Recupera el nombre y la abreviatura de cada carrera, junto con la concatenación de (ap_pat, ap_mat, nombre), y el correo de los estudiantes de cada carrera.
---
+SELECT car_nombre,
+       car_sede,
+       CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS full_name
+    FROM estudiante
+    INNER JOIN carrera
+        ON car_id = estudiante.est_car_id
+    WHERE (est_promedio_gral > 9.00 AND est_anio_ingreso < 2023);
+
+
+-- 13. Recupera el nombre y la abreviatura de cada carrera, junto con la concatenación de (ap_pat, ap_mat, nombre), y el correo de los estudiantes de cada carrera.
+# RIGHT porque dice *cada carrera*, no especifica q sea necesario tener o no estudiantes registrados en ella
+SELECT car_nombre,
+       car_abrv,
+       CONCAT_WS(' ', est_ap_pat, est_ap_mat, est_nombre) AS full_name,
+       est_correo
+FROM estudiante
+    RIGHT JOIN carrera car
+        ON estudiante.est_car_id = car.car_id;
+
+
 -- --------------------------------------------------------------------
---
 -- 03 - En la base del catálogo de libreria:
---
+USE libreria;
+
+
 -- 1. Recupera el nombre del autor en mayúsculas, su nacionalidad y el título del libro, para libros publicados después del año 2015 por autores de nacionalidad 'Mexicana'.
 --
 -- 2. Recupera el título, el nombre del autor y la edad del libro en años, para obras cuya edad sea mayor a 20 años, ordenado por antigüedad.
