@@ -439,83 +439,456 @@ SELECT lib.li_titulo AS titulo,
 
 # --------------------------------------------------------------------
 # 04 - En la base del prestamos: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
-#
+USE prestamos;
+
+# SELECT CONCAT('$ ', FORMAT(pre.pre_monto, 2), ' MXN') AS monto
+# FROM prestamo pre;
+
 # 1. Recupera el nombre del cliente, monto del préstamo y días de retraso para préstamos cuya fecha de vencimiento ya pasó y el monto supera los $5,000.
-#
-# 2. Recupera el correo del cliente, el monto del pago y el método, para pagos realizados por 'Transferencia' en préstamos con tasa mayor al 10%.
-#
+SELECT cli.cli_nombre AS nombre,
+       CONCAT('$ ', FORMAT(pre_monto, 2), ' MXN') AS monto,
+       DATEDIFF(CURRENT_DATE, pre_fecha_vencimiento) AS dias_retraso
+	FROM cliente cli
+    INNER JOIN prestamo pre
+		ON cli.cli_id = pre.pre_cli_id
+    WHERE (pre.pre_fecha_vencimiento < CURRENT_DATE AND pre.pre_monto > 5000);
+
+
+# 2. Recupera el correo del cliente, el monto del pago y el métod0, para pagos realizados por 'Transferencia' en préstamos con tasa mayor al 10%.
+SELECT cli.cli_correo AS correo,
+       CONCAT('$ ', FORMAT(pre.pre_monto, 2), ' MXN') AS monto,
+       pag.pag_metodo AS metodo
+	FROM cliente cli
+    INNER JOIN prestamo pre
+		ON cli.cli_id = pre.pre_cli_id
+    INNER JOIN pago pag
+        ON pre.pre_id = pag.pag_pre_id
+    WHERE (pag.pag_metodo = 'Transferencia' AND pre.pre_tasa_interes > 10.00);
+
+
 # 3. Recupera el nombre del cliente, el monto del préstamo y el interés anual calculado (monto * tasa / 100) redondeado a 2 decimales, para préstamos iniciados este año.
-#
+SELECT cli.cli_nombre AS nombre,
+       CONCAT('$ ', FORMAT(pre.pre_monto, 2), ' MXN') AS monto,
+       ROUND((pre.pre_monto * pre.pre_tasa_interes / 100), 2) AS interes_acum
+	FROM cliente cli
+    INNER JOIN prestamo pre
+		ON cli.cli_id = pre.pre_cli_id
+    WHERE (YEAR(pre.pre_fecha_inicio) = 2026);
+
+
 # 4. Recupera el nombre del cliente, la fecha del pago y el nombre del día para pagos de más de $2,000 realizados en los últimos 60 días.
-#
+SELECT cli.cli_nombre AS nombre,
+       pag.pag_fecha AS fecha_pago,
+       DAYNAME(pag.pag_fecha) AS dia
+	FROM cliente cli
+    INNER JOIN prestamo pre
+		ON cli.cli_id = pre.pre_cli_id
+    INNER JOIN pago pag
+        ON pre.pre_id = pag.pag_pre_id
+    WHERE ( pag.pag_monto > 2000 AND ( DATEDIFF(CURRENT_DATE, pag.pag_fecha) <= 60) ); # debe de haber pasado 60 o menos días
+
+
 # 5. Recupera la dirección del cliente, el monto del pago y el año del préstamo, para pagos en 'Efectivo' asociados a préstamos vencidos.
-#
+SELECT cli.cli_direccion AS direccion,
+       CONCAT('$ ', FORMAT(pag.pag_monto, 2), ' MXN') AS monto,
+      YEAR(pre.pre_fecha_inicio) AS anio
+	FROM cliente cli
+    INNER JOIN prestamo pre
+		ON cli.cli_id = pre.pre_cli_id
+    INNER JOIN pago pag
+        ON pre.pre_id = pag.pag_pre_id
+    WHERE (pag.pag_metodo = 'Efectivo' AND (CURRENT_DATE > pre_fecha_vencimiento) );
+
+
 # 6. Recupera el nombre del cliente, la fecha de vencimiento y el número de semana, para préstamos que vencen en la semana actual.
-#
+SELECT cli.cli_nombre AS nombre,
+       pre.pre_fecha_vencimiento AS fecha_venci,
+       WEEKOFYEAR(pre.pre_fecha_vencimiento) AS n_seman
+	FROM cliente cli
+    INNER JOIN prestamo pre
+		ON cli.cli_id = pre.pre_cli_id
+    WHERE (
+            WEEKOFYEAR(pre.pre_fecha_vencimiento) = WEEKOFYEAR(CURRENT_DATE)
+               AND YEAR(pre.pre_fecha_vencimiento) = YEAR(CURRENT_DATE)
+          ); # 'vencen en la semana actual' osea en este año en esta semana? para añadir la busqueda de year
+
+
 # 7. Recupera el nombre y teléfono del cliente junto al monto pagado formateado a miles con dos decimales, para pagos realizados en el mes de 'March'.
-#
+SELECT cli.cli_nombre AS nombre,
+       cli.cli_telefono AS n_tel,
+       CONCAT('$ ', FORMAT(pag.pag_monto, 2), ' MXN') AS monto
+	FROM cliente cli
+    INNER JOIN prestamo pre
+		ON cli.cli_id = pre.pre_cli_id
+    INNER JOIN pago pag
+        ON pre.pre_id = pag.pag_pre_id
+    WHERE (MONTHNAME(pag.pag_fecha) = 'March');
+
+
 # 8. Recupera el id del préstamo, el monto del préstamo, el monto del pago y el porcentaje que representa el pago (pago/préstamo*100), para pagos menores al 10% del préstamo.
-#
+SELECT pre.pre_id,
+       CONCAT('$ ', FORMAT(pre.pre_monto, 2), ' MXN') AS monto_pre,
+       CONCAT('$ ', FORMAT(pag.pag_monto, 2), ' MXN') AS monto_pag,
+       (pag.pag_monto / pre.pre_monto * 100) AS porcentaje
+	FROM cliente cli
+    INNER JOIN prestamo pre
+		ON cli.cli_id = pre.pre_cli_id
+    INNER JOIN pago pag
+        ON pre.pre_id = pag.pag_pre_id
+    WHERE ( (pag.pag_monto / pre.pre_monto * 100) < 10.00);
+
+
 # 9. Recupera el nombre del cliente, el teléfono y la fecha de inicio del préstamo, para clientes cuyo nombre empieza con 'R' o 'S' y pidieron más de $10,000.
-#
+SELECT cli.cli_nombre,
+       cli.cli_telefono,
+       pre.pre_fecha_inicio
+	FROM cliente cli
+    INNER JOIN prestamo pre
+		ON cli.cli_id = pre.pre_cli_id
+    WHERE ( (cli.cli_nombre LIKE 'R%' OR cli.cli_nombre LIKE 'S%') AND pre.pre_monto > 10000);
+
+
 # 10. Recupera el nombre del cliente, la fecha de vencimiento del préstamo y el monto del préstamo con un recargo del 5% (monto * 1.05), para préstamos con más de 90 días de vencidos.
-#
+SELECT cli.cli_nombre,
+       pre.pre_fecha_vencimiento,
+       CONCAT('$ ', FORMAT(pre.pre_monto * 1.05, 2), ' MXN') AS monto_recargado
+	FROM cliente cli
+    INNER JOIN prestamo pre
+		ON cli.cli_id = pre.pre_cli_id
+    WHERE ( DATEDIFF(CURRENT_DATE, pre_fecha_vencimiento) > 90);
+
+
 # 11. Recupera el nombre del cliente, el monto del préstamo y el mes de vencimiento, para préstamos que vencen en 'November' o 'December', ordenado por monto de mayor a menor.
-#
+SELECT cli_nombre,
+       CONCAT('$ ', FORMAT(pre.pre_monto, 2), ' MXN') AS monto,
+       MONTHNAME(pre.pre_fecha_vencimiento) AS mes
+	FROM cliente cli
+    INNER JOIN prestamo pre
+		ON cli.cli_id = pre.pre_cli_id
+    WHERE ( MONTHNAME(pre.pre_fecha_vencimiento) IN ('November', 'December') )
+    ORDER BY pre.pre_monto DESC ;
+
+
 # 12. Recupera el nombre del cliente, teléfono, monto del préstamo, fecha de vencimiento del préstamo y fecha del pago, para pagos realizados después del vencimiento, ordenado por fecha de pago.
-#
+SELECT cli.cli_nombre AS nombre,
+       cli.cli_telefono AS tel,
+       CONCAT('$ ', FORMAT(pre.pre_monto, 2), ' MXN') AS monto,
+       pre.pre_fecha_vencimiento AS fecha_venc,
+       pag.pag_fecha AS fecha_pago
+	FROM cliente cli
+    INNER JOIN prestamo pre
+		ON cli.cli_id = pre.pre_cli_id
+    INNER JOIN pago pag
+        ON pre.pre_id = pag.pag_pre_id
+    WHERE (pag.pag_fecha > pre.pre_fecha_vencimiento)
+    ORDER BY fecha_pago;
+
+
 # 13. Recupera el nombre del cliente, monto del pago, nombre del día del pago, monto del préstamo y tasa del préstamo, para pagos realizados en 'Monday' de préstamos entre 5,000 y 15,000.
-#
-# 14. Recupera el nombre del cliente, teléfono del cliente, monto del préstamo, monto del pago y porcentaje del pago con respecto al monto del préstamo, para pagos menores al 5% del total del préstamo, ordenado por nombre
-#
-# 15. Recupera el nombre del cliente, teléfono del cliente, fecha de vencimiento, días restantes para el vencimiento y monto del préstamo, para préstamos que vencen en los próximos 15 días a partir de hoy.
-#
+SELECT cli.cli_nombre AS nombre,
+       CONCAT('$ ', FORMAT(pag.pag_monto, 2), ' MXN') AS monto_pago,
+       DAYNAME(pag.pag_fecha) AS dia,
+       CONCAT('$ ', FORMAT(pre.pre_monto, 2), ' MXN') AS monto_prestamo,
+       pre.pre_tasa_interes AS tasa
+	FROM cliente cli
+    INNER JOIN prestamo pre
+		ON cli.cli_id = pre.pre_cli_id
+    INNER JOIN pago pag
+        ON pre.pre_id = pag.pag_pre_id
+    WHERE (DAYNAME(pag.pag_fecha) = 'Monday' AND pre.pre_monto BETWEEN 5000 AND 15000);
+
+
+# 14. Recupera el nombre del cliente, teléfono del cliente, monto del préstamo, monto del pago y porcentaje del pago con respecto al monto del préstamo,
+# para pagos menores al 5% del total del préstamo, ordenado por nombre
+SELECT cli.cli_nombre AS nombre,
+       cli.cli_telefono AS tel,
+       CONCAT('$ ', FORMAT(pre.pre_monto, 2), ' MXN') AS monto_prestamo,
+       CONCAT('$ ', FORMAT(pag.pag_monto, 2), ' MXN') AS monto_pago,
+       (pag.pag_monto / pre.pre_monto * 100) AS porcentaje
+       FROM cliente cli
+    INNER JOIN prestamo pre
+		ON cli.cli_id = pre.pre_cli_id
+    INNER JOIN pago pag
+        ON pre.pre_id = pag.pag_pre_id
+    WHERE ((pag.pag_monto / pre.pre_monto * 100) < 5.00)
+    ORDER BY nombre;
+
+
+# 15. Recupera el nombre del cliente, teléfono del cliente, fecha de vencimiento, días restantes para el vencimiento y monto del préstamo,
+# para préstamos que vencen en los próximos 15 días a partir de hoy.
+SELECT cli.cli_nombre AS nombre,
+       cli.cli_telefono AS tel,
+       pre.pre_fecha_vencimiento AS fecha_venc,
+       (DATEDIFF(pre_fecha_vencimiento, CURRENT_DATE)) AS dias_restantes,
+       CONCAT('$ ', FORMAT(pre.pre_monto, 2), ' MXN') AS monto_prestamo
+	FROM cliente cli
+    INNER JOIN prestamo pre
+		ON cli.cli_id = pre.pre_cli_id
+    WHERE (pre.pre_fecha_vencimiento BETWEEN CURRENT_DATE AND DATE_ADD(CURRENT_DATE, INTERVAL 15 DAY));
+
+#SELECT DATEDIFF('2026-08-01', CURRENT_DATE);
+
 # --------------------------------------------------------------------
 # 06 - En la base de la gestión de empleados: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
-#
+USE gestion_empleados;
+
+SELECT CONCAT('$ ', FORMAT(pue.pue_salario, 2), ' MXN') AS salario
+    FROM puesto pue;
+
 # 1. Recupera el nombre completo concatenado del empleado, el salario del puesto y el piso del departamento, para empleados con salario > 15,000 en el piso '2', ordenado por salario.
-#
-# 2. Recupera el nombre completo concatenado del empleado, la fecha de la asistencia y la hora de entrada de la asistencia, para entradas después de las 09:00 AM en el mes actual del año actual.
-#
+SELECT (CONCAT_WS(' ', emp_nombre, emp_ap_pat, emp_ap_mat)) AS full_name,
+       CONCAT('$ ', FORMAT(pue.pue_salario, 2), ' MXN') AS salario,
+       dep.dep_ubicacion
+	FROM empleado emp
+    INNER JOIN puesto pue
+		ON emp.emp_id = pue.pue_emp_id
+    INNER JOIN departamento dep
+        ON dep.dep_id = pue.pue_dep_id
+    WHERE (pue.pue_salario > 15000 AND dep.dep_ubicacion = 'Piso 2')
+    ORDER BY pue.pue_salario;
+
+
+# 2. Recupera el nombre completo concatenado del empleado, la fecha de la asistencia y la hora de entrada de la asistencia,
+# para entradas después de las 09:00 AM en el mes actual del año actual.
+SELECT CONCAT_WS(' ', emp_nombre, emp_ap_pat, emp_ap_mat) AS full_name,
+       asi.asi_fecha,
+       asi.asi_hora_entrada
+	FROM empleado emp
+    INNER JOIN asistencia asi
+		ON emp.emp_id = asi.asi_emp_id
+    WHERE (asi.asi_hora_entrada > '09:00:00' AND MONTH(asi.asi_fecha) = MONTH(CURRENT_DATE) AND YEAR(asi.asi_fecha) = YEAR(CURRENT_DATE));
+
+
+
 # 3. Recupera el nombre completo concatenado del empleado, el nombre del puesto del puesto y los años de antigüedad, para puestos que iniciaron hace más de 5 años.
-#
+SELECT CONCAT_WS(' ', emp_nombre, emp_ap_pat, emp_ap_mat) AS full_name,
+       pue.pue_nombre,
+       (YEAR(CURRENT_DATE) - YEAR(pue.pue_fecha_inicio)) AS antiguedad
+	FROM empleado emp
+    INNER JOIN puesto pue
+		ON emp.emp_id = pue.pue_emp_id
+    WHERE ((YEAR(CURRENT_DATE) - YEAR(pue.pue_fecha_inicio)) > 5 );#AND pue.pue_fecha_fin IS NULL );
+# is null para ver los puestos que tengan años de antiguedad validos, porque por ej. puede haber alguien que trabajo del 2015 al 2025, osea 10 años de antiguedad, pero ya no trabaja en 2026,
+# entonces, si deberia de traer essa info? si ya no trabaja no importa su antiguiedad o si?
+    
+
 # 4. Recupera el correo en minúsculas del empleado, el teléfono del empleado, el nombre del puesto  y el nombre del departamento, para puestos que contengan la palabra 'Gerente' o 'Director'.
-#
-# 5. Recupera el nombre completo concatenado del empleado, la fecha de la asistencia y las horas estimadas de estancia (Salida - Entrada), para registros de asistencia donde la salida ocurrió después de las 18:00 horas.
-#
-# 6. Recupera el nombre completo concatenado del empleado, el salario actual del puesto y el salario con un 10% de aumento (pue * 1.1) con formato de miles redondeado a 2 decimales, para departamentos cuyo nombre tenga más de 10 caracteres.
-#
+SELECT LOWER(emp.emp_correo) AS correo,
+       emp.emp_telefono,
+       pue.pue_nombre,
+       dep.dep_nombre
+	FROM empleado emp
+    INNER JOIN puesto pue
+		ON emp.emp_id = pue.pue_emp_id
+    INNER JOIN departamento dep
+        ON dep.dep_id = pue.pue_dep_id
+    WHERE (pue.pue_nombre LIKE '%Gerente%' OR  pue.pue_nombre LIKE '%Director%');
+
+# 5. Recupera el nombre completo concatenado del empleado, la fecha de la asistencia y las horas estimadas de estancia (Salida - Entrada),
+# para registros de asistencia donde la salida ocurrió después de las 18:00 horas.
+SELECT CONCAT_WS(' ', emp_nombre, emp_ap_pat, emp_ap_mat) AS full_name,
+       asi.asi_fecha AS fecha,
+#        ADDTIME((asi_hora_salida), - (asi_hora_entrada)) AS horas_estancia, # o este?
+       (HOUR(asi_hora_salida) - HOUR(asi_hora_entrada)) AS horas_estancia # esta sería la correcta porque dice horas estimadas?
+	FROM empleado emp
+    INNER JOIN asistencia asi
+		ON emp.emp_id = asi.asi_emp_id
+    WHERE (asi.asi_hora_salida > '18:00:00');
+
+
+# 6. Recupera el nombre completo concatenado del empleado, el salario actual del puesto y el salario con un 10% de aumento (pue * 1.1)
+# con formato de miles redondeado a 2 decimales, para departamentos cuyo nombre tenga más de 10 caracteres.
+SELECT CONCAT_WS(' ', emp_nombre, emp_ap_pat, emp_ap_mat) AS full_name,
+        FORMAT(pue.pue_salario, 2) AS salario,
+       FORMAT((pue.pue_salario * 1.10), 2) AS salario_aumentado
+	FROM empleado emp
+    INNER JOIN puesto pue
+		ON emp.emp_id = pue.pue_emp_id
+    INNER JOIN departamento dep
+        ON pue.pue_dep_id = dep.dep_id
+    WHERE (CHAR_LENGTH(dep.dep_nombre) > 10);
+
+
 # 7. Recupera el nombre completo concatenado del empleado, el nombre del puesto y la fecha de fin del puesto, para puestos donde la fecha de fin no es nula.
-#
-# 8. Recupera el nombre completo concatenado del empleado, el nombre del día de la semana de la asistencia y el piso del departamento, para registros de asistencias realizadas en sábado o domingo.
-#
+SELECT CONCAT_WS(' ', emp_nombre, emp_ap_pat, emp_ap_mat) AS full_name,
+       pue.pue_nombre,
+       pue.pue_fecha_fin
+	FROM empleado emp
+    INNER JOIN puesto pue
+		ON emp.emp_id = pue.pue_emp_id
+    WHERE (pue_fecha_fin IS NOT NULL );
+
+
+# 8. Recupera el nombre completo concatenado del empleado, el nombre del día de la semana de la asistencia y el piso del departamento,
+# para registros de asistencias realizadas en sábado o domingo.
+SELECT CONCAT_WS(' ', emp_nombre, emp_ap_pat, emp_ap_mat) AS full_name,
+       DAYNAME(asi.asi_fecha) AS fecha,
+       dep.dep_ubicacion AS piso
+	FROM empleado emp
+    INNER JOIN puesto pue
+		ON emp.emp_id = pue.pue_emp_id
+	INNER JOIN asistencia asi
+	    ON emp.emp_id = asi.asi_emp_id
+    INNER JOIN departamento dep
+        ON pue.pue_dep_id = dep.dep_id
+    WHERE ( DAYNAME(asi.asi_fecha) IN ('Saturday', 'Sunday') );
+
+
+
 # 9. Recupera el nombre completo concatenado del empleado, el correo del empleado y la ubicación del departamento, para departamentos cuya descripción contenga 'Mantenimiento' o 'Limpieza'.
-#
+SELECT CONCAT_WS(' ', emp_nombre, emp_ap_pat, emp_ap_mat) AS full_name,
+       emp.emp_correo AS correo,
+       dep.dep_ubicacion AS ubicacion
+	FROM empleado emp
+    INNER JOIN puesto pue
+		ON emp.emp_id = pue.pue_emp_id
+    INNER JOIN departamento dep
+        ON pue.pue_dep_id = dep.dep_id
+    WHERE (LOWER(dep.dep_descripcion) LIKE '%mantenimiento%' OR LOWER(dep.dep_descripcion) LIKE '%limpieza%');
+
+
+
 # 10. Recupera el nombre completo concatenado del empleado, la hora de salida de la asistencia y el piso del departamento, para horas de salida registradas después de las 22:00 horas.
-#
+SELECT CONCAT_WS(' ', emp_nombre, emp_ap_pat, emp_ap_mat) AS full_name,
+       asi.asi_hora_salida,
+       dep.dep_ubicacion AS piso
+	FROM empleado emp
+    INNER JOIN puesto pue
+		ON emp.emp_id = pue.pue_emp_id
+    INNER JOIN asistencia asi
+        ON emp.emp_id = asi.asi_emp_id
+    INNER JOIN departamento dep
+        ON pue.pue_dep_id = dep.dep_id
+    WHERE (asi_hora_salida > '22:00:00');
+
+
 # --------------------------------------------------------------------
 # 07 - En la base de conferencias:
-#
-# 1. Recupera el nombre completo concatenado del estudiante de la tabla estudiante y el nombre de la carrera en mayúsculas de la tabla carrera, para aquellos alumnos cuya carrera pertenece a la división 'DCIS' y su correo no contiene la extensión '.com', ordenado por el apellido paterno del estudiante.
-#
-# 2. Recupera el nombre completo concatenado del estudiante de la tabla estudiante, la hora de llegada de la tabla asistencia y el nombre de la conferencia de la tabla conferencia, para las asistencias donde la llegada fue después de las 11:00 AM y la conferencia ocurrió en el año 2025.
-#
-# 3. Recupera el nombre de la conferencia de la tabla conferencia, el ponente de la tabla conferencia y la hora de llegada de la tabla asistencia, para eventos realizados donde el ponente tenga un nombre que empiece con 'Dr.' o 'Mtro.'.
-#
-# 4. Recupera el título de la conferencia de la tabla conferencia, el lugar de la tabla conferencia y el nombre del estudiante de la tabla estudiante, para conferencias con duración mayor a 2 horas y estudiantes cuyo apellido materno sea nulo.
-#
-# 5. Recupera la abreviatura de la división de la tabla carrera, el nombre de la carrera de la tabla carrera y el correo modificado (reemplazando @ por [at]) de la tabla estudiante, para carreras con abreviaturas de exactamente 4 caracteres.
-#
-# 6. Recupera el nombre del ponente de la tabla conferencia, la fecha de la tabla conferencia y la hora de llegada de la tabla asistencia, para asistencias registradas en el día 'Monday' de cualquier semana del año actual.
-#
-# 7. Recupera el nombre de la conferencia de la tabla conferencia y la diferencia de días hasta hoy de la tabla conferencia, para eventos que ya ocurrieron y cuyo lugar sea 'Aula 101', ordenado por fecha descendente.
-#
-# 8. Recupera el nombre completo concatenado del estudiante de la tabla estudiante, la sede de la tabla carrera y la hora de llegada de la tabla asistencia, para estudiantes de 'LISC' que llegaron antes de las 09:00 AM.
-#
-# 9. Recupera el nombre completo concatenado del estudiante, su división de las tablas estudiante y carrera, y la fecha de llegada (usando la fecha de la conferencia) de la tabla conferencia, para alumnos cuyo nombre empieza con 'A', 'E' o 'I'.
-#
-# 10. Recupera el nombre completo del estudiante (concatenado) de la tabla estudiante, la sede de la tabla carrera y el lugar de la conferencia de la tabla conferencia, para estudiantes cuya carrera tiene un nombre de más de 25 caracteres y asistieron a conferencias en un 'Aula' durante el mes de 'October'.
-#
+USE conferencias;
+
+
+# 1. Recupera el nombre completo concatenado del estudiante de la tabla estudiante y el nombre de la carrera en mayúsculas de la tabla carrera,
+# para aquellos alumnos cuya carrera pertenece a la división 'DCIS' y su correo no contiene la extensión '.com', ordenado por el apellido paterno del estudiante.
+SELECT CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS nombre_completo,
+       UPPER(car.car_nombre) AS nombre_carrera
+	FROM estudiante est
+    INNER JOIN carrera car
+		ON est.est_car_id = car.car_id
+    WHERE (car.car_division = 'DCIS' AND est.est_correo NOT LIKE '%.com')
+    ORDER BY est_ap_pat;
+
+
+# 2. Recupera el nombre completo concatenado del estudiante de la tabla estudiante, la hora de llegada de la tabla asistencia y el nombre de la conferencia de la tabla conferencia,
+# para las asistencias donde la llegada fue después de las 11:00 AM y la conferencia ocurrió en el año 2025.
+SELECT CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS nombre_completo,
+       asi.asi_hora_llegada,
+       con.con_nombre AS nombre_conferencia
+	FROM estudiante est
+    INNER JOIN asistencia asi
+		ON est.est_id = asi.asi_est_id
+    INNER JOIN conferencia con
+        ON asi.asi_con_id = con.con_id
+    WHERE (asi.asi_hora_llegada > '11:00:00' AND YEAR(con.con_fecha) = 2025);
+
+
+# 3. Recupera el nombre de la conferencia de la tabla conferencia, el ponente de la tabla conferencia y la hora de llegada de la tabla asistencia,
+# para eventos realizados donde el ponente tenga un nombre que empiece con 'Dr.' o 'Mtro.'.
+SELECT con.con_nombre AS conferencia,
+       con.con_ponente AS ponente,
+       asi.asi_hora_llegada
+    FROM conferencia con
+    INNER JOIN asistencia asi
+        ON con.con_id = asi.asi_con_id
+    WHERE (con.con_ponente LIKE 'Dr.%' OR con.con_ponente LIKE 'Mtro.%');
+
+# 4. Recupera el título de la conferencia de la tabla conferencia, el lugar de la tabla conferencia y el nombre del estudiante de la tabla estudiante,
+# para conferencias con duración mayor a 2 horas y estudiantes cuyo apellido materno sea nulo.
+SELECT con.con_nombre,
+       con.con_lugar,
+       est.est_nombre
+	FROM conferencia con
+    INNER JOIN asistencia asi
+		ON con.con_id = asi.asi_con_id
+    INNER JOIN estudiante est
+        ON asi.asi_est_id = est.est_id
+    WHERE (con.con_duracion > '02:00:00' AND est.est_ap_mat IS NULL );
+
+
+
+# 5. Recupera la abreviatura de la división de la tabla carrera, el nombre de la carrera de la tabla carrera y el correo modificado 
+# (reemplazando @ por [at]) de la tabla estudiante, para carreras con abreviaturas de exactamente 4 caracteres.
+SELECT car.car_division AS division,
+       car.car_nombre AS carrera,
+       REPLACE(est.est_correo, '@', '[at]') AS correo
+	FROM carrera car
+    INNER JOIN estudiante est
+		ON car.car_id = est.est_car_id
+    WHERE (CHAR_LENGTH(car.car_abrv) = 4);
+
+
+# 6. Recupera el nombre del ponente de la tabla conferencia, la fecha de la tabla conferencia y la hora de llegada de la tabla asistencia,
+# para asistencias registradas en el día 'Monday' de cualquier semana del año actual.
+SELECT con.con_ponente AS ponente,
+       con.con_fecha AS fecha,
+       asi.asi_hora_llegada AS hora_llegada
+	FROM conferencia con
+    INNER JOIN asistencia asi
+		ON con.con_id = asi.asi_con_id
+    WHERE (DAYNAME(con.con_fecha) = 'Monday' AND YEAR(con.con_fecha) = YEAR(CURRENT_DATE));
+
+# 7. Recupera el nombre de la conferencia de la tabla conferencia y la diferencia de días hasta hoy de la tabla conferencia,
+# para eventos que ya ocurrieron y cuyo lugar sea 'Aula 101', ordenado por fecha descendente.
+
+SELECT con_nombre AS nombre_conferencia,
+       DATEDIFF(CURRENT_DATE, con_fecha) AS dias_diferencia
+    FROM conferencia
+    WHERE (con_fecha < CURRENT_DATE AND con_lugar = 'Aula 101')
+    ORDER BY con_fecha DESC;
+
+# 8. Recupera el nombre completo concatenado del estudiante de la tabla estudiante, la sede de la tabla carrera y la hora de llegada de la tabla asistencia,
+# para estudiantes de 'LISC' que llegaron antes de las 09:00 AM.
+SELECT CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS nombre_completo,
+       car.car_sede AS sede,
+       asi.asi_hora_llegada AS hora_llegada
+	FROM estudiante est
+    INNER JOIN carrera car
+		ON est.est_car_id = car.car_id
+    INNER JOIN asistencia asi
+        ON est.est_id = asi.asi_est_id
+    WHERE (car.car_abrv = 'LISC' AND asi.asi_hora_llegada < '09:00:00');
+
+
+# 9. Recupera el nombre completo concatenado del estudiante, su división de las tablas estudiante y carrera, y la fecha de llegada (usando la fecha de la conferencia)
+# de la tabla conferencia, para alumnos cuyo nombre empieza con 'A', 'E' o 'I'.
+SELECT CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS nombre_completo,
+       car.car_division AS division,
+       con.con_fecha AS fecha_llegada
+	FROM estudiante est
+    INNER JOIN carrera car
+		ON est.est_car_id = car.car_id
+    INNER JOIN asistencia asi
+        ON est.est_id = asi.asi_est_id
+    INNER JOIN conferencia con
+        ON asi.asi_con_id = con.con_id
+#     WHERE (est.est_nombre LIKE 'A%' OR est.est_nombre LIKE 'E%' OR est.est_nombre LIKE 'I%');
+    WHERE (SUBSTR(est_nombre, 1, 1) IN ('A', 'E', 'I'));
+
+
+
+# 10. Recupera el nombre completo del estudiante (concatenado) de la tabla estudiante, la sede de la tabla carrera y el lugar de la conferencia de la tabla conferencia,
+# para estudiantes cuya carrera tiene un nombre de más de 25 caracteres y asistieron a conferencias en un 'Aula' durante el mes de 'October'.
+SELECT CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS nombre_completo,
+       car.car_sede AS sede,
+       con.con_lugar AS lugar
+	FROM estudiante est
+    INNER JOIN carrera car
+		ON est.est_car_id = car.car_id
+    INNER JOIN asistencia asi
+        ON est.est_id = asi.asi_est_id
+    INNER JOIN conferencia con
+        ON asi.asi_con_id = con.con_id
+    WHERE (CHAR_LENGTH(car.car_nombre) > 25 AND con.con_lugar LIKE '%Aula%' AND MONTHNAME(con.con_fecha) = 'October');
+
 # --------------------------------------------------------------------
 # 08 - En la base de la clínica: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
 #
@@ -594,21 +967,6 @@ SELECT lib.li_titulo AS titulo,
 #
 #
 #
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
 # 1. Recupera la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados, junto con su puesto y salario.
 #
 # 2. Recupera la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados, junto con los puestos, los salarios y los ids de sus departamentos. Incluye a los empleados que no hayan tenido una asignación. Devuelve el resultado ordenado primero por id del deparmento y luego por la concatenación, ambas de forma ascendente.
@@ -632,6 +990,7 @@ SELECT lib.li_titulo AS titulo,
 # 11. Recupera el promedio de días entre la fecha de inicio y la fecha actual para todos los empleados con asignaciones en el departamento de recursos humanos. Redondea a dos decimales.
 #
 # 12. Recupera el número de trabajadores que iniciaron a trabajar en el 2023 en los departamentos que tengan la palabra 'ventas' en su nombre.
+
 # ---------------------------------------------------------------------------------------------------
 # 05 - En la base de conferencias:
 # 1. Recupera la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes, junto con el id del evento y la hora de llegada para el evento con id = 1. Devuelve el resultado ordenado por hora de llegada de forma ascendente. Limita el resultado a solo 10 registros.
@@ -703,3 +1062,28 @@ SELECT lib.li_titulo AS titulo,
 # 9. Recupera el monto máximo de las transferencias hechas a través de la 'web' por los clientes que tengan el apellido paterno o materno 'López'.
 #
 # 10. Recupera las distintas cuentas de tipo 'personal' que hayan hecho transferencias en el 2023 por un monto mayor a $15,000.00
+
+
+# -------------------------------------
+# 08 - pelis
+
+# Ejercicio 1: Recuperar el id, el nombre y el país de los actores,
+# y los ids de las películas en las que han participado. Incluir
+# a los actores aunque no tengan películas asociadas.
+
+
+# Ejercicio 2: Incluir, el personaje, la categoría y el
+# salario de cada actor en cada película
+
+
+
+# Ejercicio 3: Agregar el título y el género de cada película,
+# manteniendo los actores que no tengan películas asociadas
+
+## Ejercicio 4: Recuperar el título de las películas que hayan
+## pagado el salario más alto de todas.
+
+# Ejercicio: Contar a los actores únicos que han participado
+# en cada género de películas. No se cuenta dos veces al
+# mismo actor en el mismo género.
+

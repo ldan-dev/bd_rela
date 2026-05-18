@@ -345,7 +345,6 @@ SELECT actor.act_id AS actor_id,
 # elenco que coincidan con los actores agregados al final.
 
 # Ejercicio 2: Incluir, el personaje, la categoría y el
-
 # salario de cada actor en cada película
 
 SELECT actor.act_id AS actor_id,
@@ -386,11 +385,8 @@ SELECT actor.act_id AS actor_id,
         # Tabla hijo: elenco
 
 # Quita los actores que no tienen películas
-
 # y agrega las películas que no tiene actores
-
 # En la segunda unión, devuelve todas las películas aunque no tengan
-
 # actores.
 
 # Forma correcta
