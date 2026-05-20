@@ -22,6 +22,9 @@
 # ORDER BY
 #     # LIMIT
 
+# 9 y 12 de la ultima bd (tienda) es el examen
+
+
 # +++++++++++ Subconsultas +++++++++++
 # --------------------------------------------------------------------
 # 01 - En la base de la agenda:
@@ -131,7 +134,7 @@ SELECT c1.con_nombre,
         ON c1.con_id = cit.cit_con_id
 ;
 
-# 9 y 12 de la ultima bd es el examen
+# 9 y 12 de la ultima bd (tienda) es el examen
 
 
 # 4. Recupera el nombre del contacto y el lugar de la cita, para las citas programadas para la fecha más lejana registrada en el sistema, siempre que el contacto tenga una dirección registrada (no nula).

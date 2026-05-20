@@ -891,94 +891,499 @@ SELECT CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS nombre_completo,
 
 # --------------------------------------------------------------------
 # 08 - En la base de la clínica: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
-#
-# 1. Recupera el nombre completo concatenado del paciente de la tabla paciente, su fecha de nacimiento de la tabla paciente, el diagnóstico de la tabla cita y el nombre del médico de la tabla medico, para citas realizadas en el año actual donde el diagnóstico contenga la palabra 'Diabetes' y los honorarios del médico sean mayores a 600, ordenado por fecha.
-#
-# 2. Recupera el nombre del medicamento de la tabla medicamento, sus sustancias activas en minúsculas de la tabla medicamento, la dosis de la tabla receta y el diagnóstico de la tabla cita, para pacientes que recibieron una receta cuya frecuencia sea 'Cada 8 horas' y el medicamento contenga 'Ácido' en su nombre.
-#
-# 3. Recupera el nombre del médico de la tabla medico, su especialidad en mayúsculas de la tabla medico, los honorarios formateados a moneda sin decimales de la tabla medico y el resumen de la cita de la tabla cita, para médicos de la especialidad 'Cardiología' u 'Oncología' con honorarios entre 800 y 2000, ordenado por honorarios.
-#
-# 4. Recupera el nombre del paciente de la tabla paciente, la edad estimada en años de la tabla paciente, y la fecha de la cita de la tabla cita, para pacientes que nacieron antes de 1975 y cuya cita fue programada en un día 'Monday'.
-#
-# 5. Recupera el correo modificado del paciente (reemplazando '@' por '[at]') de la tabla paciente, el teléfono de la tabla paciente y el diagnóstico de la tabla cita, para citas ocurridas en los últimos 30 días donde el diagnóstico no sea 'Checkup'.
-#
-# 6. Recupera el nombre del medicamento de la tabla medicamento, su presentación de la tabla medicamento, la frecuencia de la tabla receta y el nombre del médico de la tabla medico, para médicos cuyos honorarios son menores a 800 y recetaron presentaciones en 'Tabletas'.
-#
-# 7. Recupera el nombre del paciente de la tabla paciente, el nombre del medicamento de la tabla medicamento y la dosis de la tabla receta, para medicamentos cuyas sustancias activas contengan 'Paracetamol' y el paciente sea hombre ('H').
-#
-# 8. Recupera el nombre completo del médico de la tabla medico, la fecha de la cita de la tabla cita y el nombre del paciente de la tabla paciente, para citas donde la diferencia de días entre la fecha de la cita y hoy sea mayor a 365 días.
-#
-# 9. Recupera el nombre del paciente de la tabla paciente, su teléfono de la tabla paciente y el nombre del medicamento de la tabla medicamento que le han recetado a cada uno, usando un RIGHT JOIN para asegurar que aparezcan todos los medicamentos, incluso si no han sido recetados en ninguna cita aún.
-#
-# 10. Recupera el nombre completo concatenado del paciente de la tabla paciente, la fecha de la cita de la tabla cita y el nombre del médico en mayúsculas de la tabla medico, para pacientes atendidos en 'Cardiología' cuya cita fue programada en el año 2025 y el médico tiene honorarios superiores a 500, ordenado por fecha de cita.
-#
-# 11. Recupera el nombre del médico de la tabla medico, sus honorarios con un descuento del 15% (en formato de miles redondeado a 0 decimales) de la tabla medico y la fecha de la cita de la tabla cita, para citas ocurridas en fin de semana (sábado o domingo) y médicos cuya especialidad sea 'General' o 'Pediatría'.
-#
+USE clinica;
+
+# 1. Recupera el nombre completo concatenado del paciente de la tabla paciente, su fecha de nacimiento de la tabla paciente,
+# el diagnóstico de la tabla cita y el nombre del médico de la tabla medico, para citas realizadas en el año actual donde el diagnóstico contenga la palabra 'Diabetes'
+# y los honorarios del médico sean mayores a 600, ordenado por fecha.
+
+SELECT CONCAT_WS(' ', pac.pac_nombre, pac.pac_ap_pat, pac.pac_ap_mat) AS nombre_completo,
+       pac.pac_fecha_nacimiento AS fecha_nacimiento,
+       cit.cit_diagnostico AS diagnostico,
+       med.med_nombre AS nombre_medico
+	FROM paciente pac
+    INNER JOIN cita cit
+		ON pac.pac_id = cit.cit_pac_id
+    INNER JOIN medico med
+        ON cit.cit_med_id = med.med_id
+    WHERE (YEAR(cit.cit_fecha) = YEAR(CURRENT_DATE) AND LOWER(cit.cit_diagnostico ) LIKE '%diabetes%' AND med.med_honorarios > 600)
+    ORDER BY cit.cit_fecha;
+
+
+# 2. Recupera el nombre del medicamento de la tabla medicamento, sus sustancias activas en minúsculas de la tabla medicamento, la dosis de la tabla receta
+# y el diagnóstico de la tabla cita, para pacientes que recibieron una receta cuya frecuencia sea 'Cada 8 horas' y el medicamento contenga 'Ácido' en su nombre.
+SELECT med.mei_nombre AS nombre_medicamento,
+       med.mei_sustancias_activas,
+       rec.rec_dosis,
+       cit.cit_diagnostico
+	FROM paciente pac
+    INNER JOIN cita cit
+		ON pac.pac_id = cit.cit_pac_id
+    INNER JOIN receta rec
+        ON cit.cit_id = rec.rec_cit_id
+    INNER JOIN medicamento med
+        ON rec.rec_mei_id = med.mei_id
+    WHERE (rec.rec_frecuencia = 8 AND LOWER(med.mei_nombre) LIKE '%ácido%');
+
+
+# 3. Recupera el nombre del médico de la tabla medico, su especialidad en mayúsculas de la tabla medico, los honorarios formateados a moneda sin decimales de la tabla medico
+# y el resumen de la cita de la tabla cita, para médicos de la especialidad 'Cardiología' u 'Oncología' con honorarios entre 800 y 2000, ordenado por honorarios.
+
+SELECT med.med_nombre,
+       UPPER(med.med_especialidad) AS especialidad,
+       CONCAT('$ ', FORMAT(med_honorarios, 0), ' MXN') AS honorarios,
+       cit.cit_resumen AS resumen_cita
+	FROM medico med
+    INNER JOIN cita cit
+		ON med.med_id = cit.cit_med_id
+    WHERE (med.med_especialidad IN ('Cardiología', 'Oncología') AND med.med_honorarios BETWEEN 800 AND 2000)
+    ORDER BY med.med_honorarios;
+
+
+# 4. Recupera el nombre del paciente de la tabla paciente, la edad estimada en años de la tabla paciente, y la fecha de la cita de la tabla cita,
+# para pacientes que nacieron antes de 1975 y cuya cita fue programada en un día 'Monday'.
+SELECT pac.pac_nombre,
+       (YEAR(CURRENT_DATE) - YEAR(pac.pac_fecha_nacimiento)) AS edad_estimada,
+       cit.cit_fecha
+	FROM paciente pac
+    INNER JOIN cita cit
+		ON pac.pac_id = cit.cit_pac_id
+    WHERE (YEAR(pac.pac_fecha_nacimiento) < 1975 AND DAYNAME(cit.cit_fecha) = 'Monday');
+
+
+# 5. Recupera el correo modificado del paciente (reemplazando '@' por '[at]') de la tabla paciente, el teléfono de la tabla paciente y
+# el diagnóstico de la tabla cita, para citas ocurridas en los últimos 30 días donde el diagnóstico no sea 'Checkup'
+SELECT REPLACE(pac.pac_correo, '@', '[at]') AS correo,
+       pac.pac_telefono AS telefono,
+       cit.cit_diagnostico AS diagnostico,
+       cit_fecha
+	FROM paciente pac
+    INNER JOIN cita cit
+		ON pac.pac_id = cit.cit_pac_id
+    WHERE ( DATEDIFF(CURRENT_DATE, cit.cit_fecha) < 30 AND cit.cit_diagnostico != 'Checkup');
+
+
+# 6. Recupera el nombre del medicamento de la tabla medicamento, su presentación de la tabla medicamento, la frecuencia de la tabla receta y el nombre del médico de la tabla medico,
+# para médicos cuyos honorarios son menores a 800 y recetaron presentaciones en 'Tabletas'.
+SELECT mei.mei_nombre,
+       mei.mei_presentacion,
+       rec.rec_frecuencia,
+       med.med_nombre AS nombre_medico
+	FROM medicamento mei
+    INNER JOIN receta rec
+		ON mei.mei_id = rec.rec_mei_id
+    INNER JOIN cita cit
+        ON rec.rec_cit_id = cit.cit_id
+    INNER JOIN medico med
+        ON cit.cit_med_id = med.med_id
+    WHERE (med.med_honorarios < 800 AND LOWER(mei.mei_presentacion) LIKE 'tabletas');
+
+
+
+# 7. Recupera el nombre del paciente de la tabla paciente, el nombre del medicamento de la tabla medicamento y la dosis de la tabla receta,
+# para medicamentos cuyas sustancias activas contengan 'Paracetamol' y el paciente sea hombre ('H').
+SELECT pac.pac_nombre,
+       m.mei_nombre AS nombre_medicamento,
+       r.rec_dosis
+	FROM paciente pac
+    INNER JOIN cita cit
+		ON pac.pac_id = cit.cit_pac_id
+    INNER JOIN receta r
+        ON cit.cit_id = r.rec_cit_id
+    INNER JOIN medicamento m
+        ON r.rec_mei_id = m.mei_id
+    WHERE (LOWER(mei_sustancias_activas) LIKE '%paracetamol%' AND pac.pac_genero = 'M'); # M = masculino, H = hombre
+
+
+# 8. Recupera el nombre completo del médico de la tabla medico, la fecha de la cita de la tabla cita y el nombre del paciente de la tabla paciente,
+# para citas donde la diferencia de días entre la fecha de la cita y hoy sea mayor a 365 días.
+SELECT CONCAT_WS(' ', med.med_nombre, med.med_ap_pat, med.med_ap_mat) AS nombre_medico,
+       cit_fecha AS fecha,
+       pac.pac_nombre AS nombre_paciente
+	FROM medico med
+    INNER JOIN cita cit
+		ON med.med_id = cit.cit_med_id
+    INNER JOIN paciente pac
+        ON cit.cit_pac_id = pac.pac_id
+    WHERE (DATEDIFF(CURRENT_DATE, cit.cit_fecha) > 365);
+
+
+# 9. Recupera el nombre del paciente de la tabla paciente, su teléfono de la tabla paciente y el nombre del medicamento de la tabla medicamento
+# que le han recetado a cada uno, usando un RIGHT JOIN para asegurar que aparezcan todos los medicamentos, incluso si no han sido recetados en ninguna cita aún.
+# es necesario el right en todos los joins???
+
+SELECT pac.pac_nombre,
+       pac.pac_telefono,
+       mei.mei_nombre AS nombre_medicamento
+	FROM paciente pac
+    RIGHT JOIN cita cit
+		ON pac.pac_id = cit.cit_pac_id
+    RIGHT JOIN clinica.receta rec
+        ON cit.cit_id = rec.rec_cit_id
+    RIGHT JOIN medicamento mei
+        ON mei.mei_id = rec.rec_mei_id;
+
+# SELECT *
+# 	FROM medicamento med
+#     LEFT JOIN receta rec
+# 		ON med.mei_id = rec.rec_mei_id
+#     LEFT JOIN cita cit
+#         ON cit.cit_id = rec.rec_cit_id
+#     LEFT JOIN paciente pac
+#         ON pac.pac_id = cit.cit_pac_id;
+
+
+# 10. Recupera el nombre completo concatenado del paciente de la tabla paciente, la fecha de la cita de la tabla cita y el nombre del médico en mayúsculas de la tabla medico,
+# para pacientes atendidos en 'Cardiología' cuya cita fue programada en el año 2025 y el médico tiene honorarios superiores a 500, ordenado por fecha de cita.
+
+SELECT CONCAT_WS(' ', pac.pac_nombre, pac.pac_ap_pat, pac_ap_mat) AS nombre_paciente,
+       cit.cit_fecha AS fecha,
+       med.med_nombre AS nombre_medico
+	FROM paciente pac
+    INNER JOIN cita cit
+		ON pac.pac_id = cit.cit_pac_id
+    INNER JOIN medico med
+        ON cit.cit_med_id = med.med_id
+    WHERE (med.med_especialidad = 'Cardiología' AND YEAR(cit.cit_fecha) = 2025 AND med.med_honorarios > 500)
+    ORDER BY cit.cit_fecha;
+
+
+# 11. Recupera el nombre del médico de la tabla medico, sus honorarios con un descuento del 15% (en formato de miles redondeado a 0 decimales) de la tabla medico y
+# la fecha de la cita de la tabla cita, para citas ocurridas en fin de semana (sábado o domingo) y médicos cuya especialidad sea 'General' o 'Pediatría'.
+SELECT med.med_nombre AS doctor,
+       CONCAT('$ ', FORMAT(med.med_honorarios * 0.85, 0) , ' MXN') AS honorarios,
+       cit.cit_fecha AS fecha
+	FROM medico med
+    INNER JOIN cita cit
+		ON med.med_id = cit.cit_med_id
+    WHERE ( DAYNAME(cit.cit_fecha) IN ('Saturday', 'Sunday') AND med.med_especialidad IN ('General', 'Pediatría'));
+
+
+
 # --------------------------------------------------------------------
 # 09 - En la base de banco: Todos los montos deben estar formateados a moneda y redondeados a 2 decimales.
-#
-#
-# 1. Recupera el nombre del cliente (concatenado) de la tabla cliente, el número de cuenta de la tabla cuenta y el nombre de la sucursal en mayúsculas de la tabla sucursal, para cuentas abiertas en el año 2023 cuya sucursal se encuentre en una dirección que contenga la palabra 'Centro' y el saldo sea superior a 50000, ordenado por saldo de forma descendente.
-#
-# 2. Recupera el nombre completo concatenado del cliente de la tabla cliente, su RFC de la tabla cliente y el tipo de cuenta de la tabla cuenta, para clientes que nacieron antes de 1980 y tienen cuentas de tipo 'Empresarial'.
-#
-# 3. Recupera el número de tarjeta de la tabla tarjeta, su estado de la tabla tarjeta y el saldo de la tabla cuenta, para tarjetas que vencen en los próximos 6 meses y pertenecen a cuentas con saldos menores a 1000.
-#
-# 4. Recupera el monto de la transferencia de la tabla transferencia, el concepto de la tabla transferencia y el número de la cuenta origen de la tabla cuenta, para transferencias exitosas enviadas por el medio 'App' con montos superiores a 10000 y conceptos que no sean nulos.
-#
-# 5. Recupera el tipo de movimiento de la tabla movimiento, el monto de la tabla movimiento y el nombre del cliente de la tabla cliente, para retiros realizados en fin de semana (sábado o domingo) por montos mayores a 5000 de clientes con correos de 'gmail.com'.
-#
+USE banco;
+
+SELECT CONCAT('$ ', FORMAT(mov.mov_monto, 2), ' MXN')
+FROM movimiento mov;
+
+# 1. Recupera el nombre del cliente (concatenado) de la tabla cliente, el número de cuenta de la tabla cuenta y el nombre de la sucursal en mayúsculas de la tabla sucursal,
+# para cuentas abiertas en el año 2023 cuya sucursal se encuentre en una dirección que contenga la palabra 'Centro' y el saldo sea superior a 50000, ordenado por saldo de forma descendente.
+
+SELECT CONCAT_WS(' ', cli_nombre, cli_ap_pat, cli_ap_mat) AS nombre_cliente,
+       cue.cue_numero AS numero_cuenta,
+       UPPER(suc.suc_nombre) AS nombre_sucursal
+	FROM cliente cli
+    INNER JOIN sucursal suc
+		ON cli.cli_suc_id = suc.suc_id
+    INNER JOIN cuenta cue
+        ON cli.cli_id = cue.cue_cli_id
+    WHERE (YEAR(cue.cue_fecha_apertura) = 2023 AND LOWER(suc.suc_direccion) LIKE '%centro%' AND cue.cue_saldo > 50000)
+    ORDER BY cue.cue_saldo DESC ;
+
+
+# 2. Recupera el nombre completo concatenado del cliente de la tabla cliente, su RFC de la tabla cliente y el tipo de cuenta de la tabla cuenta,
+# para clientes que nacieron antes de 1980 y tienen cuentas de tipo 'Empresarial'.
+SELECT CONCAT_WS(' ', cli_nombre, cli_ap_pat, cli_ap_mat) AS nombre_cliente,
+       cli.cli_rfc AS rfc,
+       cue.cue_tipo
+	FROM cliente cli
+    INNER JOIN cuenta cue
+		ON cli.cli_id = cue.cue_cli_id
+    WHERE (YEAR(cli.cli_fecha_nac) < 1980 AND cue.cue_tipo = 'empresarial');
+
+# 3. Recupera el número de tarjeta de la tabla tarjeta, su estado de la tabla tarjeta y el saldo de la tabla cuenta, para tarjetas que vencen
+# en los próximos 6 meses y pertenecen a cuentas con saldos menores a 1000.
+
+
+SELECT tar.tar_numero AS num_tarjeta,
+       tar.tar_estado AS estado_tarjeta,
+       CONCAT('$ ', FORMAT(cue.cue_saldo, 2), ' MXN')
+
+	FROM cuenta cue
+    INNER JOIN tarjeta tar
+		ON cue.cue_id = tar.tar_cue_id
+#     WHERE ( tar.tar_fecha_expiracion <= DATE_ADD(CURRENT_DATE, INTERVAL 6 MONTH) AND cue.cue_saldo < 1000); # trae el pasado, eso esta mal
+    WHERE ( tar.tar_fecha_expiracion BETWEEN CURRENT_DATE AND DATE_ADD(CURRENT_DATE, INTERVAL 6 MONTH) AND cue.cue_saldo < 1000); # solo las nuevas
+
+
+# 4. Recupera el monto de la transferencia de la tabla transferencia, el concepto de la tabla transferencia y el número de la cuenta origen de la tabla cuenta,
+# para transferencias exitosas enviadas por el medio 'App' con montos superiores a 10000 y conceptos que no sean nulos.
+SELECT CONCAT('$ ', FORMAT(mov.mov_monto, 2), ' MXN') AS monto,
+       mov.mov_concepto,
+       cue.cue_id AS cuenta_origen
+	FROM movimiento mov
+    INNER JOIN transferencia tra
+		ON mov.mov_id = tra.tra_mov_id
+    INNER JOIN cuenta cue
+        ON mov.mov_cue_id = cue.cue_id
+    WHERE ( tra_estado = 'Completada' AND tra.tra_medio = 'App' AND mov.mov_monto > 10000 AND mov.mov_concepto IS NOT NULL);
+
+
+# 5. Recupera el tipo de movimiento de la tabla movimiento, el monto de la tabla movimiento y el nombre del cliente de la tabla cliente,
+# para retiros realizados en fin de semana (sábado o domingo) por montos mayores a 5000 de clientes con correos de 'gmail.com'.
+SELECT mov.mov_tipo,
+       CONCAT('$ ', FORMAT(mov.mov_monto, 2), ' MXN') AS monto,
+       cli.cli_nombre
+	FROM movimiento mov
+    INNER JOIN cuenta cue
+		ON mov.mov_cue_id = cue.cue_id
+    INNER JOIN cliente cli
+        ON cue.cue_cli_id = cli.cli_id
+    WHERE ( mov_tipo = 'Retiro' AND DAYNAME(mov.mov_fecha_hora) IN ('Saturday', 'Sunday') AND mov.mov_monto > 5000 AND cli.cli_correo LIKE '%@gmail.com');
+
+
 # 6. Recupera el nombre del cliente de la tabla cliente, la antigüedad en días de su cuenta de la tabla cuenta y el saldo de la tabla cuenta, para cuentas abiertas hace más de 5 años.
-#
-# 7. Recupera el número de tarjeta enmascarado (reemplazando los primeros 12 dígitos por '*') de la tabla tarjeta, el CVV de la tabla tarjeta y el nombre del cliente de la tabla cliente, para tarjetas en estado 'Bloqueada' vinculadas a clientes que no tienen RFC registrado.
-#
-# 8. Recupera el nombre de la sucursal de la tabla sucursal, el nombre compleot del cliente de la tabla cliente y el mes de apertura de la cuenta de la tabla cuenta, para cuentas cuya sucursal tenga las palabras 'Norte' o 'Sur'.
-#
-# 9. Recupera el nombre completo del cliente de la tabla cliente, el correo de la tabla cliente y el tipo de movimiento de la tabla movimiento, para clientes que realizaron movimientos sin concepto registrado durante el mes de 'January'.
-#
-# 10. Recupera el monto de la transferencia de la tabla transferencia, el nombre del cliente origen de la tabla cliente y el nombre del cliente destino de la tabla cliente, para transferencias exitosas mayores a 20000 entre cuentas personales.
-#
+SELECT cli.cli_nombre,
+       DATEDIFF(CURRENT_DATE, cue_fecha_apertura) AS dias_antiguedad,
+       CONCAT('$ ', FORMAT(cue_saldo, 2), ' MXN') AS saldo,
+       cue_fecha_apertura
+	FROM cliente cli
+    INNER JOIN cuenta cue
+		ON cli.cli_id = cue.cue_cli_id
+    WHERE ( DATE_ADD(cue_fecha_apertura, INTERVAL 5 YEAR) < CURRENT_DATE );
+# '2020-01-01' ->  '2025-01-01' > '2026-05-19' -> si le agrego 5 años (al fecha apertura) y es menor al año actual, entonces procede
+
+
+# 7. Recupera el número de tarjeta enmascarado (reemplazando los primeros 12 dígitos por '*') de la tabla tarjeta, el CVV de la tabla tarjeta y el
+# nombre del cliente de la tabla cliente, para tarjetas en estado 'Bloqueada' vinculadas a clientes que no tienen RFC registrado.
+
+# SELECT CONCAT('************', SUBSTR(tar_numero, 12)) AS numero_enmascarado
+#     FROM tarjeta;
+
+SELECT CONCAT('************', SUBSTR(tar_numero, 13)) AS numero_enmascarado,
+       tar.tar_cvv AS cvv,
+       c.cli_nombre AS nombre_cliente
+	FROM cuenta cue
+    INNER JOIN tarjeta tar
+		ON cue.cue_id = tar.tar_cue_id
+    INNER JOIN cliente c
+        ON cue.cue_cli_id = c.cli_id
+    WHERE (tar.tar_estado = 'Bloqueada' AND cli_rfc IS NULL );
+
+
+# 8. Recupera el nombre de la sucursal de la tabla sucursal, el nombre completo del cliente de la tabla cliente y el mes de apertura de la cuenta de la tabla cuenta,
+# para cuentas cuya sucursal tenga las palabras 'Norte' o 'Sur'.
+
+SELECT s.suc_nombre AS nombre_sucursal,
+       CONCAT_WS(' ', cli.cli_nombre, cli_ap_pat, cli_ap_mat) AS nombre_cliente,
+       MONTHNAME(cue.cue_fecha_apertura) AS mes_apertura
+	FROM cliente cli
+    INNER JOIN cuenta cue
+		ON cli.cli_id = cue.cue_cli_id
+    INNER JOIN sucursal s
+        ON cli.cli_suc_id = s.suc_id
+    WHERE (LOWER(suc_nombre) LIKE '%norte%' OR LOWER(suc_nombre) LIKE '%sur%');
+
+# 9. Recupera el nombre completo del cliente de la tabla cliente, el correo de la tabla cliente y el tipo de movimiento de la tabla movimiento, para clientes que
+# realizaron movimientos sin concepto registrado durante el mes de 'January'.
+SELECT CONCAT_WS(' ', cli_nombre, cli_ap_pat, cli_ap_mat) AS nombre_completo,
+       cli_correo AS correo,
+       mov_tipo AS tipo_de_movimiento
+	FROM cliente cli
+    INNER JOIN cuenta cue
+		ON cli.cli_id = cue.cue_cli_id
+    INNER JOIN banco.movimiento m ON
+        cue.cue_id = m.mov_cue_id
+    WHERE (mov_concepto IS NULL AND MONTHNAME(mov_fecha_hora) = 'January');
+#     WHERE (mov_concepto IS NULL AND MONTH(mov_fecha_hora) = 1);
+
+
+# 10. Recupera el monto de la transferencia de la tabla transferencia, el nombre del cliente origen de la tabla cliente y el nombre del cliente destino de la tabla cliente,
+# para transferencias exitosas mayores a 20000 entre cuentas personales.
+
+SELECT CONCAT('$ ', FORMAT(mov_monto, 2), ' MXN') AS monto,
+       origen.cli_nombre AS nombre_origen,
+       cli_destino.cli_nombre AS nombre_destino
+	FROM cliente origen
+    INNER JOIN cuenta cue
+		ON origen.cli_id = cue.cue_cli_id
+    INNER JOIN movimiento m
+        ON cue.cue_id = m.mov_cue_id
+
+    INNER JOIN transferencia t
+        ON m.mov_id = t.tra_mov_id
+
+	INNER JOIN cuenta cuenta_destino
+	            ON cuenta_destino.cue_id = t.tra_cue_destino
+
+    INNER JOIN cliente cli_destino
+        ON cli_destino.cli_id = cuenta_destino.cue_cli_id
+
+    WHERE ( tra_estado = 'Completada' AND mov_monto > 20000 AND cue.cue_tipo = 'Personal' AND cuenta_destino.cue_tipo = 'Personal');
+
+SELECT *
+FROM movimiento WHERE mov_monto > 20000;
+
 # --------------------------------------------------------------------
 # 10 - En la base de tienda: Todos los precios, montos, totales y subtotales deben estar formateados a moneda y redondeados a 2 decimales.
+USE tienda;
+
+SELECT CONCAT('$ ', FORMAT(prod_precio, 2), ' MXN')
+FROM producto;
+
+# 1. Recupera el nombre del producto en minúsculas de la tabla producto, su precio de la tabla producto y el nombre de la categoría de la tabla categoria,
+# para productos con precio mayor a 2000 que pertenezcan a categorías con descripciones que no sean nulas.
+
+SELECT LOWER(pro.prod_nombre) AS product,
+       CONCAT('$ ', FORMAT(pro.prod_precio, 2), ' MXN') AS precio,
+       cat.cat_nombre AS category
+	FROM producto pro
+    INNER JOIN categoria cat
+		ON pro.prod_cat_id = cat.cat_id
+    WHERE ( pro.prod_precio > 2000 AND cat.cat_descripcion IS NOT NULL );
+
+
+# 2. Recupera el nombre del producto de la tabla producto, el precio de la tabla producto y el nombre de la categoría en mayúsculas de la tabla categoria,
+# para productos con un stock menor a 50 unidades pertenecientes a categorías que no incluyan la palabra 'Ratón' en su nombre, ordenado por precio.
+
+
+SELECT pro.prod_nombre AS producto,
+       CONCAT('$ ', FORMAT(pro.prod_precio, 2), ' MXN') AS precio,
+       UPPER(cat.cat_nombre) AS categoria
+	FROM producto pro
+    INNER JOIN categoria cat
+		ON pro.prod_cat_id = cat.cat_id
+    WHERE (pro.prod_stock < 50 AND LOWER(cat.cat_nombre) NOT LIKE '%ratón%')
+    ORDER BY pro.prod_precio;
+
+
+# 3. Recupera el nombre del cliente de la tabla cliente, el total del pedido de la tabla pedido y la fecha del pedido de la tabla pedido,
+# para pedidos realizados en el año actual cuyo monto total sea superior a 500 y el cliente se haya registrado antes del año 2024.
+
+SELECT cli.cli_nombre,
+       CONCAT('$ ', FORMAT(ped.ped_total, 2), ' MXN') AS total_pedido,
+       DATE(ped.ped_fecha_hora) AS fecha
+	FROM cliente cli
+    INNER JOIN pedido ped
+		ON cli.cli_id = ped.ped_cli_id
+    WHERE (YEAR(ped_fecha_hora) = YEAR(CURRENT_DATE) AND ped.ped_total > 500 AND YEAR(cli.cli_fecha_registro) < 2024);
+
+
+# 4. Recupera el nombre del producto de la tabla producto, su descripción reemplazando 'dañado' por 'reparado' de la tabla producto y la cantidad solicitada
+# de la tabla detalle_pedido, para pedidos donde la cantidad sea mayor a 10 piezas y el producto tenga un precio entre 100 y 1000.
+
+SELECT pro.prod_nombre AS nombre_producto,
+       REPLACE(pro.prod_descripcion, 'dañado', 'reparado') AS descrpcion,
+       det.det_cantidad AS cantidad_solicitada
+	FROM producto pro
+    INNER JOIN detalle_pedido det
+		ON pro.prod_id = det.det_prod_id
+    WHERE (det_cantidad > 10 AND prod_precio BETWEEN 100 AND 1000);
+
+
+# 5. Recupera el nombre del cliente de la tabla cliente, el id de la tabla pedido, el métod0 de pago de la tabla pago y el monto del pago,
+# para pagos realizados por 'Transferencia' en un día 'Monday' con un monto que sea exactamente igual al total del pedido registrado.
+
+
+
+
+# 6. Recupera el correo del cliente en minúsculas de la tabla cliente, el teléfono de la tabla cliente y la fecha del pedido de la tabla pedido,
+# para clientes cuyo teléfono empiece con '442' y hayan realizado pedidos durante la última semana de cualquier año.
 #
-# 1. Recupera el nombre del producto en minúsculas de la tabla producto, su precio de la tabla producto y el nombre de la categoría de la tabla categoria, para productos con precio mayor a 2000 que pertenezcan a categorías con descripciones que no sean nulas.
+# 7. Recupera el nombre del producto de la tabla producto, la cantidad de piezas de la tabla detalle_pedido y el nombre del cliente de la tabla cliente,
+# para compras donde el cliente tiene un correo de 'outlook.com' y la cantidad de productos es mayor a 5.
 #
-# 2. Recupera el nombre del producto de la tabla producto, el precio de la tabla producto y el nombre de la categoría en mayúsculas de la tabla categoria, para productos con un stock menor a 50 unidades pertenecientes a categorías que no incluyan la palabra 'Ratón' en su nombre, ordenado por precio.
+# 8. Recupera el nombre del cliente de la tabla cliente, el total del pedido de la tabla pedido y el métod0 de pago de la tabla pago, para clientes que pagaron con 'Tarjeta'
+# y cuyo nombre de cliente tiene más de 15 caracteres.
 #
-# 3. Recupera el nombre del cliente de la tabla cliente, el total del pedido de la tabla pedido y la fecha del pedido de la tabla pedido, para pedidos realizados en el año actual cuyo monto total sea superior a 500 y el cliente se haya registrado antes del año 2024.
+# 9. Recupera el nombre del producto de la tabla producto, la cantidad de la tabla detalle_pedido y el día de la semana del pedido de la tabla pedido,
+# para productos de la categoría 'Salud' vendidos en días 'Wednesday' o 'Friday'.
 #
-# 4. Recupera el nombre del producto de la tabla producto, su descripción reemplazando 'dañado' por 'reparado' de la tabla producto y la cantidad solicitada de la tabla detalle_pedido, para pedidos donde la cantidad sea mayor a 10 piezas y el producto tenga un precio entre 100 y 1000.
+# 10. Recupera el nombre del producto en mayúsculas de la tabla producto, el nombre de la categoría de la tabla categoria y la cantidad de la tabla detalle_pedido,
+# para productos cuyo stock es menor a 10 unidades pero han sido solicitados en cantidades mayores a 5 en un mismo detalle
 #
-# 5. Recupera el nombre del cliente de la tabla cliente, el id de la tabla pedido, el método de pago de la tabla pago y el monto del pago, para pagos realizados por 'Transferencia' en un día 'Monday' con un monto que sea exactamente igual al total del pedido registrado.
+# 11. Recupera el nombre completo concatenado del cliente de la tabla cliente, su antigüedad de registro en días de la tabla cliente y el total del pedido
+# de la tabla pedido, para clientes registrados hace más de 500 días que realizaron pedidos durante el mes actual.
 #
-# 6. Recupera el correo del cliente en minúsculas de la tabla cliente, el teléfono de la tabla cliente y la fecha del pedido de la tabla pedido, para clientes cuyo teléfono empiece con '442' y hayan realizado pedidos durante la última semana de cualquier año.
-#
-# 7. Recupera el nombre del producto de la tabla producto, la cantidad de piezas de la tabla detalle_pedido y el nombre del cliente de la tabla cliente, para compras donde el cliente tiene un correo de 'outlook.com' y la cantidad de productos es mayor a 5.
-#
-# 8. Recupera el nombre del cliente de la tabla cliente, el total del pedido de la tabla pedido y el método de pago de la tabla pago, para clientes que pagaron con 'Tarjeta' y cuyo nombre de cliente tiene más de 15 caracteres.
-#
-# 9. Recupera el nombre del producto de la tabla producto, la cantidad de la tabla detalle_pedido y el día de la semana del pedido de la tabla pedido, para productos de la categoría 'Salud' vendidos en días 'Wednesday' o 'Friday'.
-#
-# 10. Recupera el nombre del producto en mayúsculas de la tabla producto, el nombre de la categoría de la tabla categoria y la cantidad de la tabla detalle_pedido, para productos cuyo stock es menor a 10 unidades pero han sido solicitados en cantidades mayores a 5 en un mismo detalle
-#
-# 11. Recupera el nombre completo concatenado del cliente de la tabla cliente, su antigüedad de registro en días de la tabla cliente y el total del pedido de la tabla pedido, para clientes registrados hace más de 500 días que realizaron pedidos durante el mes actual.
-#
-# 12. Recupera el nombre del producto de la tabla producto, el precio de la tabla producto y el subtotal del detalle de la tabla detalle_pedido, para productos cuyo precio restando un 10% de descuento sea mayor a 1000 y el detalle del pedido pertenezca a un pedido realizado durante la noche (entre las 22:00 y las 23:59).
+# 12. Recupera el nombre del producto de la tabla producto, el precio de la tabla producto y el subtotal del detalle de la tabla detalle_pedido,
+# para productos cuyo precio restando un 10% de descuento sea mayor a 1000 y el detalle del pedido pertenezca a un pedido realizado durante la noche (entre las 22:00 y las 23:59).
 #
 #
 #
+
+####################################################
+USE gestion_empleados;
+
 # 1. Recupera la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados, junto con su puesto y salario.
-#
-# 2. Recupera la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados, junto con los puestos, los salarios y los ids de sus departamentos. Incluye a los empleados que no hayan tenido una asignación. Devuelve el resultado ordenado primero por id del deparmento y luego por la concatenación, ambas de forma ascendente.
-#
-# 3. Recupera el nombre (convertido a mayúsculas) y la ubicación del departamento, junto con la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados que hayan tenido asignaciones en cada departamento. Incluye los deparmentos que no tengan empleados asignados. Devuelve el resultado ordenado primero por nombre del departamento de forma descendente y luego por la concatenación de forma ascendente.
-#
-# 4. Recupera el nombre (convertido a mayúsculas) y la ubicación del departamento, la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados, la fecha de inicio y el puesto de cada empleado. Solo para el departamento con nombre 'Recursos Humanos'. Incluye el nombre del departamento aunque no tenga empleados. Ordena el resultado por la concatenación de forma ascendente y luego por el salario de forma descendente.
-#
-# 5. Recupera el nombre (convertido a mayúsculas) y la ubicación del departamento, la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados, el año, el mes, el día de la fecha de inicio y el puesto de cada empleado. Solo para los departamentos que tengan en su nombre la palabra 'ventas' y que los empleados tengan salarios mayores a $10,000.00. Ordena el resultado por nombre del departamento, luego por el salario y finalmente por la concatenación, todas de forma descendete.
-#
-# 6. Recupera el nombre del departamento, el salario promedio, el salario mínimo y el salario máximo de los empleados que hayan trabajado en él. Solo para el departamento con nombre 'Recursos Humanos'. Incluye el departamento aunque no tenga empleados. Redondea a dos decimales.
-#
+
+# 2. Recupera la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados, junto con los puestos,
+# los salarios y los ids de sus departamentos. Incluye a los empleados que no hayan tenido una asignación. ---> de puesto???
+# Devuelve el resultado ordenado primero por id del deparmento y luego por la concatenación, ambas de forma ascendente.
+
+
+SELECT CONCAT_WS(' ', emp_ap_pat, emp_ap_mat, emp_nombre) AS nombre_completo,
+       emp.emp_correo,
+       pue.pue_nombre AS puesto,
+       pue.pue_salario AS salario,
+       pue_dep_id
+	FROM empleado emp
+    LEFT JOIN puesto pue
+		ON emp.emp_id = pue.pue_emp_id
+    ORDER BY pue_dep_id, nombre_completo ;
+
+
+# 3. Recupera el nombre (convertido a mayúsculas) y la ubicación del departamento, junto con la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico
+# de los empleados que hayan tenido asignaciones en cada departamento. Incluye los deparmentos que no tengan empleados asignados.
+# Devuelve el resultado ordenado primero por nombre del departamento de forma descendente y luego por la concatenación de forma ascendente.
+
+SELECT UPPER(dep.dep_nombre) AS nom_departamento,
+       dep.dep_ubicacion,
+       CONCAT_WS(' ', emp_ap_pat, emp_ap_mat, emp_nombre)    AS nombre_completo,
+       e.emp_correo
+	FROM departamento dep
+    LEFT JOIN puesto pue
+		ON dep.dep_id = pue.pue_dep_id
+    LEFT JOIN empleado e
+        ON e.emp_id = pue.pue_emp_id
+    ORDER BY dep_nombre DESC , nombre_completo;
+
+# explicame aqui cuando sea más de 2 joins si sí se sigue la cadenita de left left por ej.
+
+# 4. Recupera el nombre (convertido a mayúsculas) y la ubicación del departamento, la concatenación de (ap_pat, ap_mat, nombre) y el correo electrónico de los empleados,
+# la fecha de inicio y el puesto de cada empleado. Solo para el departamento con nombre 'Recursos Humanos'. Incluye el nombre del departamento aunque no tenga empleados.
+# Ordena el resultado por la concatenación de forma ascendente y luego por el salario de forma descendente.
+
+SELECT UPPER(dep_nombre) AS nombre_depa,
+       dep.dep_ubicacion,
+       CONCAT_WS(' ', emp_ap_pat, emp_ap_mat, emp_nombre) AS nombre_completo,
+       e.emp_correo,
+       pue.pue_fecha_inicio,
+       pue.pue_nombre AS puesto_empleado
+	FROM departamento dep
+    LEFT JOIN puesto pue
+		ON dep.dep_id = pue.pue_dep_id
+    LEFT JOIN empleado e
+        ON e.emp_id = pue.pue_emp_id
+    WHERE (dep_nombre = 'Recursos Humanos')
+    ORDER BY nombre_completo , pue_salario DESC ;
+
+
+SELECT *
+FROM departamento;
+
+# 5. Recupera el nombre (convertido a mayúsculas) y la ubicación del departamento, la concatenación de (ap_pat, ap_mat, nombre)
+# y el correo electrónico de los empleados, el año, el mes, el día de la fecha de inicio y el puesto de cada empleado.
+# Solo para los departamentos que tengan en su nombre la palabra 'ventas' y que los empleados tengan salarios mayores a $10,000.00.
+# Ordena el resultado por nombre del departamento, luego por el salario y finalmente por la concatenación, todas de forma descendete.
+
+
+
+
+# 6. Recupera el nombre del departamento, el salario promedio, el salario mínimo y el salario máximo de los empleados que hayan trabajado en él.
+# Solo para el departamento con nombre 'Recursos Humanos'. Incluye el departamento aunque no tenga empleados. Redondea a dos decimales.
+
+SELECT dep_nombre,
+       ROUND(AVG(pue_salario), 2) AS sal_prom,
+       ROUND(MIN(pue_salario), 2) AS sal_min,
+       ROUND(MAX(pue_salario), 2) AS sal_max
+	FROM departamento dep
+    LEFT JOIN puesto pue
+		ON dep.dep_id = pue.pue_dep_id
+    WHERE (dep_nombre = 'Recursos Humanos')
+    GROUP BY dep_nombre;
+
+
 # 7. Recupera el salario mínimo, el salario máximo y el salario promedio de las asignaciones que haya tenido el empleado con correo electrónico 'jgh@gmail.com'. Redondea a dos decimales.
 #
 # 8. Recupera los nombres de los distintos puestos que hay en el departamento de 'Recursos Humanos'.
@@ -993,22 +1398,181 @@ SELECT CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS nombre_completo,
 
 # ---------------------------------------------------------------------------------------------------
 # 05 - En la base de conferencias:
-# 1. Recupera la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes, junto con el id del evento y la hora de llegada para el evento con id = 1. Devuelve el resultado ordenado por hora de llegada de forma ascendente. Limita el resultado a solo 10 registros.
+USE conferencias;
+
+# 1. Recupera la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes, junto con el id del evento y la hora
+# de llegada para el evento con id = 1. Devuelve el resultado ordenado por hora de llegada de forma ascendente. Limita el resultado a solo 10 registros.
 #
-# 2. Recupera la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes, junto con el id del evento y la hora de llegada a todos los eventos que haya asistido cada estudiante. Incluye los estudiantes que no hayan asistido a eventos. Devuelve el resultado ordenado por el id del evento y luego por la concatenación, ambas de forma ascendente.
-#
-# 3. Recupera el nombre (convertido a mayúsculas), la fecha, la hora, el lugar y el ponente de los eventos, junto con el id del estudiante y la hora llegada de todos los estudiantes que hayan asistido a cada evento. Incluye los eventos que no tengan asistencias. Devuelve el resultado ordenado por fecha de forma ascendente y luego por el id del estudiante en forma descendente.
-#
-# 4. Recupera el nombre(convertido a mayúsculas), la fecha, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento. Incluye los eventos que no tengan asistencia. Devuelve el resultado ordenado por fecha, luego por hora, luego por lugar, y al último por la concatenación, todas de forma ascendente.
-#
-# 5. Recupera el nombre, la fecha, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento. Incluye los estudiantes que no hayan asistido a eventos. Devuelve el resultado ordenado por la concatenación de forma ascendente, luego por la fecha, luego por la hora, ambas de forma descendente y al final por el nombre del evento de forma ascendente.
-#
-# 6. Recupera el nombre, el año, el nombre del mes y el día, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento. Solo para los eventos realizados a las 10.00h de marzo de cualquier año. Incluye los eventos que no tengan asistencias. Devuelve el resultado ordenado por fecha de forma descendente, y luego por la concatenación de forma ascendente.
-#
-# 7. Recupera el nombre, la fecha, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento. Solo para los eventos con duración entre 45 y 60 minutos, y para los estudiantes cuyo apellido paterno o maternos termine en 'ez'. Incluye los eventos que no tengan asistencias. Devuelve el resultado ordenado por fecha de forma descendente, y luego por la concatenación de forma ascendente.
-#
-# 8. Recupera el nombre, la fecha, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento. Solo para los estudiantes que tengan hora de llegada con más de 10 minutos posterior a la hora de inicio del evento. Devuelve el resultado ordenado por fecha de forma descendente, y luego por la concatenación de forma ascendente.
-#
+
+# 2. Recupera la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes, junto con el id del evento y la hora de llegada a
+# todos los eventos que haya asistido cada estudiante. Incluye los estudiantes que no hayan asistido a eventos.
+# Devuelve el resultado ordenado por el id del evento y luego por la concatenación, ambas de forma ascendente.
+
+SELECT CONCAT_WS(' ', est_ap_pat, est_ap_mat, est_nombre) AS nombre_completo,
+       car_nombre,
+       est.est_correo,
+       c.con_id AS evento_id,
+       asi.asi_hora_llegada
+	FROM estudiante est
+    LEFT JOIN asistencia asi
+		ON est.est_id = asi.asi_est_id
+    LEFT JOIN conferencia c
+        ON c.con_id = asi.asi_con_id
+    LEFT JOIN carrera c2
+        ON c2.car_id = est.est_car_id
+    ORDER BY evento_id, nombre_completo ;
+
+SELECT *
+FROM estudiante;
+
+# 3. Recupera el nombre (convertido a mayúsculas), la fecha, la hora, el lugar y el ponente de los eventos, junto con el id del estudiante y la hora
+# llegada de todos los estudiantes que hayan asistido a cada evento. Incluye los eventos que no tengan asistencias.
+# Devuelve el resultado ordenado por fecha de forma ascendente y luego por el id del estudiante en forma descendente.
+
+SELECT UPPER(con.con_nombre) AS conferencIA,
+       con_fecha,
+       con_lugar,
+       con_ponente,
+       e.est_id AS id_estudiante,
+       asi.asi_hora_llegada AS hora_llegada
+	FROM conferencia con
+    LEFT JOIN asistencia asi
+		ON con.con_id = asi.asi_con_id
+    LEFT JOIN estudiante e
+        ON e.est_id = asi.asi_est_id
+    ORDER BY con_fecha, id_estudiante DESC ;
+
+
+# 4. Recupera el nombre(convertido a mayúsculas), la fecha, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre),
+# la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento.
+# Incluye los eventos que no tengan asistencia. Devuelve el resultado ordenado por fecha, luego por hora, luego por lugar, y al último por la concatenación, todas de forma ascendente.
+
+SELECT UPPER(con.con_nombre) AS conferencIA,
+       con_fecha,
+       con_lugar,
+       con_ponente,
+       CONCAT_WS(' ', est_ap_pat, est_ap_mat, est_nombre) AS nombre_completo,
+       c.car_nombre AS carrera,
+       e.est_correo,
+       asi.asi_hora_llegada
+
+	FROM conferencia con
+    LEFT JOIN asistencia asi
+		ON con.con_id = asi.asi_con_id
+    LEFT JOIN estudiante e
+        ON e.est_id = asi.asi_est_id
+    LEFT JOIN carrera c
+        ON c.car_id = e.est_car_id
+    ORDER BY con_fecha, con_hora, con_lugar, nombre_completo ;
+
+
+########
+# 5. Recupera el nombre, la fecha, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes;
+# y la hora de llegada de cada estudiante a cada evento.
+# Incluye los estudiantes que no hayan asistido a eventos.
+# Devuelve el resultado ordenado por la concatenación de forma ascendente,
+# luego por la fecha, luego por la hora, ambas de forma descendente y al final por el nombre del evento de forma ascendente.
+
+SELECT c.con_nombre,
+       c.con_fecha,
+       c.con_hora,
+       c.con_lugar,
+       c.con_ponente,
+       CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS nombre_estudiante,
+       car.car_nombre,
+       est.est_correo,
+       asi.asi_hora_llegada
+
+	FROM estudiante est
+    LEFT JOIN asistencia asi
+		ON est.est_id = asi.asi_est_id
+    LEFT JOIN conferencia c
+        ON c.con_id = asi.asi_con_id
+	LEFT JOIN carrera car
+	    ON car.car_id = est.est_car_id
+    ORDER BY nombre_estudiante, con_fecha DESC , asi_hora_llegada DESC ,  c.con_nombre ;
+
+
+# 6. Recupera el nombre, el año, el nombre del mes y el día, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre),
+# la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento.
+# Solo para los eventos realizados a las 10.00h de marzo de cualquier año.
+# Incluye los eventos que no tengan asistencias. Devuelve el resultado ordenado por fecha de forma descendente, y luego por la concatenación de forma ascendente.
+
+SELECT con.con_nombre AS evento,
+       YEAR(con_fecha) AS anio,
+       MONTHNAME(con_fecha) AS mes,
+       MONTHNAME(con_fecha) AS dia,
+       con_hora,
+       con_lugar,
+       con_ponente,
+       CONCAT_WS(' ', est_nombre, est_ap_pat, est_ap_mat) AS nombre_estudiante,
+       c.car_nombre,
+       est_correo,
+       asi_hora_llegada
+	FROM conferencia con
+    LEFT JOIN asistencia asi
+		ON con.con_id = asi.asi_con_id
+    LEFT JOIN estudiante e
+        ON e.est_id = asi.asi_est_id
+    LEFT JOIN carrera c ON
+        c.car_id = e.est_car_id
+    WHERE (con_hora = '10:00:00' AND MONTHNAME(con_fecha) = 'March')
+    ORDER BY con_fecha DESC , nombre_estudiante;
+
+
+
+# 7. Recupera el nombre, la fecha, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre),
+# la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento.
+# Solo para los eventos con duración entre 45 y 60 minutos, y para los estudiantes cuyo apellido paterno o maternos termine en 'ez'.
+# Incluye los eventos que no tengan asistencias. Devuelve el resultado ordenado por fecha de forma descendente, y luego por la concatenación de forma ascendente.
+
+SELECT con.con_nombre,
+       con.con_fecha,
+       con.con_hora,
+       con.con_lugar,
+       con.con_ponente,
+       CONCAT_WS(' ', est_ap_pat, est_ap_mat, est_nombre) AS nombre_estudiante,
+       c.car_nombre AS carrera,
+       e.est_correo,
+       asi.asi_hora_llegada AS hora_llegada
+
+	FROM conferencia con
+    LEFT JOIN asistencia asi
+		ON con.con_id = asi.asi_con_id
+    LEFT JOIN estudiante e
+        ON e.est_id = asi.asi_est_id
+    LEFT JOIN carrera c
+        ON c.car_id = e.est_car_id
+    WHERE ((con_duracion BETWEEN '00:45:00' AND '01:00:00') AND (est_ap_pat LIKE '%ez' OR est_ap_mat LIKE '%ez'))
+    ORDER BY con_fecha DESC , nombre_estudiante;
+
+
+# 8. Recupera el nombre, la fecha, la hora, el lugar y el ponente de los eventos;
+# la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes;
+# y la hora de llegada de cada estudiante a cada evento.
+# Solo para los estudiantes que tengan hora de llegada con más de 10 minutos posterior a la hora de inicio del evento.
+# Devuelve el resultado ordenado por fecha de forma descendente, y luego por la concatenación de forma ascendente.
+
+SELECT con.con_nombre,
+       con.con_fecha,
+       con.con_hora,
+       con.con_lugar,
+       con.con_ponente,
+       CONCAT_WS(' ', est_ap_pat, est_ap_mat, est_nombre) AS nombre_estudiante,
+       c.car_nombre AS carrera,
+       e.est_correo,
+       asi.asi_hora_llegada AS hora_llegada
+	FROM conferencia con
+    INNER JOIN asistencia asi
+		ON con.con_id = asi.asi_con_id
+    INNER JOIN estudiante e
+        ON asi.asi_est_id = e.est_id
+    INNER JOIN carrera c
+            ON e.est_car_id = c.car_id
+    WHERE (TIMEDIFF(asi_hora_llegada, con_hora) > '00:10:00')
+    ORDER BY con_fecha DESC , nombre_estudiante;
+
+
 # 9. Recupera los distintos nombres de los eventos a los que hayan asistido estudiantes de la carrera LISC.
 #
 # 10. Recupera el número de asistencias a eventos que tenga el estudiante con correo 'jtg@ugto.mx'.

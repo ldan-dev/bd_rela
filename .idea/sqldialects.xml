@@ -38,6 +38,7 @@
     <file url="file://$PROJECT_DIR$/dicis/program_08_select_agrupamiento.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/dicis/program_09_subqueries.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/dicis/program_10_update.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/dicis/program_12_triggers.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/01_basics.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/02_group.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/learning/queries_mysql/03_limits.sql" dialect="MySQL" />
