@@ -1490,7 +1490,7 @@ SELECT c.con_nombre,
         ON c.con_id = asi.asi_con_id
 	LEFT JOIN carrera car
 	    ON car.car_id = est.est_car_id
-    ORDER BY nombre_estudiante, con_fecha DESC , asi_hora_llegada DESC ,  c.con_nombre ;
+    ORDER BY nombre_estudiante, con_fecha DESC , con_hora DESC ,  c.con_nombre ;
 
 
 # 6. Recupera el nombre, el año, el nombre del mes y el día, la hora, el lugar y el ponente de los eventos; la concatenación de (ap_pat, ap_mat, nombre),
@@ -1501,7 +1501,7 @@ SELECT c.con_nombre,
 SELECT con.con_nombre AS evento,
        YEAR(con_fecha) AS anio,
        MONTHNAME(con_fecha) AS mes,
-       MONTHNAME(con_fecha) AS dia,
+       DAYNAME(con_fecha) AS dia,
        con_hora,
        con_lugar,
        con_ponente,
@@ -1525,7 +1525,6 @@ SELECT con.con_nombre AS evento,
 # la carrera y el correo de los estudiantes; y la hora de llegada de cada estudiante a cada evento.
 # Solo para los eventos con duración entre 45 y 60 minutos, y para los estudiantes cuyo apellido paterno o maternos termine en 'ez'.
 # Incluye los eventos que no tengan asistencias. Devuelve el resultado ordenado por fecha de forma descendente, y luego por la concatenación de forma ascendente.
-
 SELECT con.con_nombre,
        con.con_fecha,
        con.con_hora,
@@ -1543,9 +1542,14 @@ SELECT con.con_nombre,
         ON e.est_id = asi.asi_est_id
     LEFT JOIN carrera c
         ON c.car_id = e.est_car_id
-    WHERE ((con_duracion BETWEEN '00:45:00' AND '01:00:00') AND (est_ap_pat LIKE '%ez' OR est_ap_mat LIKE '%ez'))
+#     WHERE ((con_duracion BETWEEN '00:45:00' AND '01:00:00') AND (est_ap_pat LIKE '%ez' OR est_ap_mat LIKE '%ez'))
+    WHERE ((con_duracion BETWEEN '00:45:00' AND '01:00:00') AND (est_ap_pat LIKE '%ez' OR est_ap_mat LIKE '%ez' OR est_id IS NULL ))
     ORDER BY con_fecha DESC , nombre_estudiante;
 
+# "Fíltrame a los que terminan en 'ez', pero si el evento está vacío (el id es nulo), déjalo pasar de todos modos" (sino es un INNER JOIN 'accidental')
+
+SELECT *
+FROM conferencia;
 
 # 8. Recupera el nombre, la fecha, la hora, el lugar y el ponente de los eventos;
 # la concatenación de (ap_pat, ap_mat, nombre), la carrera y el correo de los estudiantes;
@@ -1582,12 +1586,66 @@ SELECT con.con_nombre,
 # 12. Recupera el número de eventos a los que llegó más de 10 minutos después el estudiante con correo 'jtg@ugto.mx'.
 # ---------------------------------------------------------------------------------------------------
 # 06 - En la base de la clínica:
-# 1. Recupera la concatenación de (nombre, ap_pat, ap_mat) y el teléfono de los pacientes; la fecha_hora de sus citas; la concatenación de (nombre, ap_pat, ap_mat), la especialidad, consultorio y honorarios de los médicos que tienen esas citas. Incluye a los pacientes que no tengan citas. Devuelve el resultado ordenado primero por fecha_hora de la cita de forma descendente, luego por la concatenación del paciente y finalmente por la concatenación del médico, ambas de forma ascendente.
-#
-# 2. Recupera la concatenación de (nombre, ap_pat, ap_mat), la especialidad, consultorio y honorarios de los médicos, junto con el año, el mes, el nombre del mes, el día y la hora de sus citas. Incluye a los médicos que no tengan citas. Solo para los médicos de especialidad 'Dermatología' y citas con fechas de 2023. Devuelve el resultado ordenado por (mes, día) de forma descendente.
-#
-# 3. Recupera todos los atributos del paciente con id = 1, junto con todos los atributos de sus citas y todos los atributos de los médicos asociados a esas citas. Devuelve el resultado ordenado primero por fecha_hora de la cita, y luego por especialidad del médico, ambas de forma ascendente.
-#
+USE clinica;
+
+# 1. Recupera la concatenación de (nombre, ap_pat, ap_mat) y el teléfono de los pacientes; la fecha_hora de sus citas;
+# la concatenación de (nombre, ap_pat, ap_mat), la especialidad, consultorio y honorarios de los médicos que tienen esas citas.
+# Incluye a los pacientes que no tengan citas.
+# Devuelve el resultado ordenado primero por fecha_hora de la cita de forma descendente, luego por la concatenación del paciente y
+# finalmente por la concatenación del médico, ambas de forma ascendente
+
+# no hay nada de consultorio en la BD
+SELECT CONCAT_WS(' ', pac_nombre, pac_ap_pat, pac_ap_mat) AS pacient,
+       pac.pac_telefono AS telefono,
+       cit.cit_fecha,
+       cit.cit_hora,
+       CONCAT_WS(' ', m.med_nombre, m.med_ap_pat, m.med_ap_mat) AS doctor,
+       m.med_especialidad,
+       m.med_honorarios
+	FROM paciente pac
+    LEFT JOIN cita cit
+		ON pac.pac_id = cit.cit_pac_id
+    LEFT JOIN medico m
+        ON m.med_id = cit.cit_med_id
+    ORDER BY cit_fecha DESC , cit_hora DESC , pacient, doctor;
+
+SELECT *
+FROM paciente;
+
+# 2. Recupera la concatenación de (nombre, ap_pat, ap_mat), la especialidad, consultorio y honorarios de los médicos, junto con el año, el mes,
+# el nombre del mes, el día y la hora de sus citas. Incluye a los médicos que no tengan citas.
+# Solo para los médicos de especialidad 'Dermatología' y citas con fechas de 2023.
+# Devuelve el resultado ordenado por (mes, día) de forma descendente.
+
+SELECT  CONCAT_WS(' ', m.med_nombre, m.med_ap_pat, m.med_ap_mat) AS doctor,
+       m.med_especialidad,
+       m.med_honorarios,
+       YEAR(cit_fecha) AS anio,
+       MONTH(cit_fecha) AS mes,
+       MONTHNAME(cit_fecha) AS nombre_mes,
+       DAY(cit_fecha) AS dia,
+       cit_hora
+	FROM medico m
+    LEFT JOIN cita cit
+		ON m.med_id = cit.cit_med_id
+    WHERE (med_especialidad = 'Dermatologo' AND YEAR(cit_fecha) = 2023 )
+    ORDER BY mes, dia;
+
+
+# 3. Recupera todos los atributos del paciente con id = 1, junto con todos los atributos de sus citas y todos los atributos de los médicos asociados a esas citas.
+# Devuelve el resultado ordenado primero por fecha_hora de la cita, y luego por especialidad del médico, ambas de forma ascendente.
+
+SELECT *
+	FROM paciente pac
+    LEFT JOIN cita cit
+		ON pac.pac_id = cit.cit_pac_id
+	LEFT JOIN clinica.medico m
+	    ON m.med_id = cit.cit_med_id
+
+	WHERE pac_id = 1
+    ORDER BY cit_fecha, cit_hora, med_especialidad;
+
+
 # 4. Recupera la concatenación de (nombre, ap_pat, ap_mat) y el teléfono de los pacientes; la fecha_hora y el diagnóstico de sus citas; la concatenación de (nombre, ap_pat, ap_mat), la especialidad, consultorio y honorarios de los médicos que tienen esas citas. Solo para los pacientes que tengan apellido paterno o materno 'López'. Incluye a los pacientes que no tengan citas. Devuelve le resultado ordenado por la fecha_hora de forma descendente.
 #
 # 5. Recupera el número de citas que han ocurrido en marzo del 2023 para los médicos con especialidad 'General'.
