@@ -484,6 +484,8 @@ WHERE con_id IN (SELECT con_id
 
 # --------------------------------------------------------------------
 # 02 - En la base de las carreras:
+USE carreras;
+
 # 1. Recupera la cantidad de estudiantes en los semestres 1, 2, 3 a 6 y de 7 en adelante por carrera.
 #
 # 2. Recupera los datos de las carreras con mayor cantidad de estudiantes.
@@ -827,161 +829,68 @@ SELECT YEAR(ped.ped_fecha_hora) AS anio,
     INNER JOIN producto pro ON cat.cat_id = pro.prod_cat_id
     INNER JOIN detalle_pedido det ON pro.prod_id = det.det_prod_id
     INNER JOIN pedido ped ON det.det_ped_id = ped.ped_id
-    GROUP BY anio, mes_num, mes, cat.cat_id, cat.cat_nombre;
+    GROUP BY an🧱 Paso 2: ¿Cuál fue el NÚMERO MÁXIMO en cada mes?io, mes_num, mes, cat.cat_id, cat.cat_nombre;
 
-
-SELECT *
-FROM (
-    SELECT cat.cat_nombre            AS categoria,
-       YEAR(p.ped_fecha_hora)    AS anio,
-       MONTHNAME(ped_fecha_hora) AS mes,
-       SUM(ped_total)            AS prod_vendidos
-FROM categoria cat
-         INNER JOIN producto pro
-                    ON cat.cat_id = pro.prod_cat_id
-         INNER JOIN detalle_pedido dp
-                    ON pro.prod_id = dp.det_prod_id
-         INNER JOIN pedido p
-                    ON dp.det_ped_id = p.ped_id
-GROUP BY categoria, anio, mes
-ORDER BY anio, mes, prod_vendidos DESC
-     ) tb1;
-
-
-
-
-SELECT SUM(ped_total) AS prod_vendidos
-FROM categoria cat
-         INNER JOIN producto pro
-                    ON cat.cat_id = pro.prod_cat_id
-         INNER JOIN detalle_pedido dp
-                    ON pro.prod_id = dp.det_prod_id
-         INNER JOIN pedido p
-                    ON dp.det_ped_id = p.ped_id
-GROUP BY cat_nombre, YEAR(ped_fecha_hora), MONTHNAME(ped_fecha_hora)
-ORDER BY YEAR(ped_fecha_hora), MONTHNAME(ped_fecha_hora), prod_vendidos DESC;
-
-
-# el que más vendio por mes
-
-SELECT cat.cat_nombre            AS categoria,
-       YEAR(pedi.ped_fecha_hora)    AS anio,
-       MONTHNAME(ped_fecha_hora) AS mes,
-       MAX(ped_total)            AS prod_vendidos
-
-FROM categoria cat
-         INNER JOIN producto pro
-                    ON cat.cat_id = pro.prod_cat_id
-         INNER JOIN detalle_pedido dp
-                    ON pro.prod_id = dp.det_prod_id
-         INNER JOIN pedido pedi
-                    ON dp.det_ped_id = pedi.ped_id
-
-GROUP BY categoria, anio, mes;
-
-
-
-# v1:
--- Paso 3: Unir las ventas por categoría con los máximos para saber QUIÉN fue el que más vendió
-SELECT q_ventas.anio,
-       q_ventas.mes_nombre,
-       q_ventas.cat_nombre AS categoria_top,
-       CONCAT('$ ', FORMAT(q_ventas.total_vendido, 2), ' MXN') AS ingresos
-FROM (
-    -- Paso 1: Sacar cuánto vendió CADA categoría en cada mes y año
-    SELECT YEAR(p.ped_fecha_hora) AS anio,
-           MONTHNAME(p.ped_fecha_hora) AS mes_nombre,
-           MONTH(p.ped_fecha_hora) AS mes_num,
-           c.cat_id,
-           c.cat_nombre,
-           SUM(dp.det_subtotal) AS total_vendido
-    FROM categoria c
-    INNER JOIN producto pr ON c.cat_id = pr.prod_cat_id
-    INNER JOIN detalle_pedido dp ON pr.prod_id = dp.det_prod_id
-    INNER JOIN pedido p ON dp.det_ped_id = p.ped_id
-    GROUP BY anio, mes_nombre, mes_num, c.cat_id, c.cat_nombre
-) AS q_ventas
-
-INNER JOIN (
-    -- Paso 2: Descubrir cuál fue el NÚMERO MÁXIMO vendido en cada mes y año (sin importar la categoría)
-    SELECT anio,
-           mes_num,
-           MAX(total_vendido) AS maximo_del_mes
+# 12.2 ¿Cuál fue el NÚMERO MÁXIMO en cada mes?
+SELECT v2.anio,
+       v2.mes_num,
+       MAX(v2.total_vendido)
     FROM (
-        -- (Se repite la consulta base del Paso 1 para que MySQL pueda calcular el máximo)
-        SELECT YEAR(p.ped_fecha_hora) AS anio,
-               MONTH(p.ped_fecha_hora) AS mes_num,
-               SUM(dp.det_subtotal) AS total_vendido
-        FROM producto pr
-        INNER JOIN detalle_pedido dp ON pr.prod_id = dp.det_prod_id
-        INNER JOIN pedido p ON dp.det_ped_id = p.ped_id
-        GROUP BY anio, mes_num, pr.prod_cat_id
-    ) AS ventas_agrupadas
-    GROUP BY anio, mes_num
-) AS q_maximos
-  -- El JOIN mágico: Cruza el año, el mes y empareja la venta de la categoría con el récord máximo
-  ON q_ventas.anio = q_maximos.anio
- AND q_ventas.mes_num = q_maximos.mes_num
- AND q_ventas.total_vendido = q_maximos.maximo_del_mes
+        -- Metemos la misma lógica del Paso 1 para que MySQL tenga de dónde sumar
+        SELECT YEAR(ped.ped_fecha_hora) AS anio,
+               MONTH(ped.ped_fecha_hora) AS mes_num,
+               SUM(det.det_subtotal) AS total_vendido
+        FROM categoria cat
+        INNER JOIN producto pro ON cat.cat_id = pro.prod_cat_id
+        INNER JOIN detalle_pedido det ON pro.prod_id = det.det_prod_id
+        INNER JOIN pedido ped ON det.det_ped_id = ped.ped_id
+        GROUP BY anio, mes_num, cat.cat_id
+    ) AS v2
+    GROUP BY v2.anio, v2.mes_num;
 
-ORDER BY q_ventas.anio DESC, q_ventas.mes_num DESC;
+# 12.3 Para encontrar al ganador, ponemos el Paso 1 en el FROM, y en el WHERE usamos el truco de la tupla para preguntarle a MySQL:
+# "¿El año, mes y total de esta categoría coinciden exactamente con los del récord máximo de ese mes?"
+SELECT v1.anio,
+       v1.mes,
+       v1.cat_nombre AS categoria_top,
+       CONCAT('$ ', FORMAT(v1.total_vendido, 2), ' MXN') AS ingresos_totales
+FROM (
 
-# v2:
-# recuperar el nombre de la categoria que mas vendio en cada mes de cada ano
-SELECT
-	q1.ped_anio,
-	q1.ped_mes,
-	q1.cat_nombre,
-	q1.det_total_ventas
-	FROM (
-		# calcular ventas totales por categoria, mes y ano
-		SELECT
-			c.cat_nombre,
-			YEAR(p.ped_fecha_hora) AS ped_anio,
-			MONTH(p.ped_fecha_hora) AS ped_mes,
-			SUM(d.det_subtotal) AS det_total_ventas
-			FROM categoria AS c
-			INNER JOIN producto AS pr
-				ON c.cat_id = pr.prod_cat_id
-			INNER JOIN detalle_pedido AS d
-				ON pr.prod_id = d.det_prod_id
-			INNER JOIN pedido AS p
-				ON d.det_ped_id = p.ped_id
-			GROUP BY
-				c.cat_nombre,
-				YEAR(p.ped_fecha_hora),
-				MONTH(p.ped_fecha_hora)
-	) AS q1
-	INNER JOIN (
-		# obtener el maximo nivel de ventas logrado en cada mes y ano
-		SELECT
-			q_in.ped_anio,
-			q_in.ped_mes,
-			MAX(q_in.det_total_ventas) AS det_max_ventas
-			FROM (
-				# subconsulta de agrupacion por id de categoria
-				SELECT
-					YEAR(p_in.ped_fecha_hora) AS ped_anio,
-					MONTH(p_in.ped_fecha_hora) AS ped_mes,
-					SUM(d_in.det_subtotal) AS det_total_ventas
-					FROM producto AS pr_in
-					INNER JOIN detalle_pedido AS d_in
-						ON pr_in.prod_id = d_in.det_prod_id
-					INNER JOIN pedido AS p_in
-						ON d_in.det_ped_id = p_in.ped_id
-					GROUP BY
-						pr_in.prod_cat_id,
-						YEAR(p_in.ped_fecha_hora),
-						MONTH(p_in.ped_fecha_hora)
-			) AS q_in
-			GROUP BY
-				q_in.ped_anio,
-				q_in.ped_mes
-	) AS q2
-		ON q1.ped_anio = q2.ped_anio AND q1.ped_mes = q2.ped_mes AND q1.det_total_ventas = q2.det_max_ventas
-	ORDER BY
-		q1.ped_anio ASC,
-		q1.ped_mes ASC;
+    -- PASO 1: Calcular las ventas totales de cada categoría por mes
+    SELECT YEAR(ped.ped_fecha_hora) AS anio,
+           MONTH(ped.ped_fecha_hora) AS mes_num,
+           MONTHNAME(ped.ped_fecha_hora) AS mes,
+           cat.cat_nombre,
+           SUM(det.det_subtotal) AS total_vendido
+        FROM categoria cat
+        INNER JOIN producto pro ON cat.cat_id = pro.prod_cat_id
+        INNER JOIN detalle_pedido det ON pro.prod_id = det.det_prod_id
+        INNER JOIN pedido ped ON det.det_ped_id = ped.ped_id
+        GROUP BY anio, mes_num, mes, cat.cat_id, cat.cat_nombre
+
+) AS v1
+
+WHERE (v1.anio, v1.mes_num, v1.total_vendido) IN (
+
+    -- PASO 2: Extraer el récord máximo de ventas para cada año y mes
+    SELECT v2.anio,
+           v2.mes_num,
+           MAX(v2.total_vendido)
+        FROM (
+            SELECT YEAR(ped.ped_fecha_hora) AS anio,
+                   MONTH(ped.ped_fecha_hora) AS mes_num,
+                   SUM(det.det_subtotal) AS total_vendido
+                FROM categoria cat
+                INNER JOIN producto pro ON cat.cat_id = pro.prod_cat_id
+                INNER JOIN detalle_pedido det ON pro.prod_id = det.det_prod_id
+                INNER JOIN pedido ped ON det.det_ped_id = ped.ped_id
+                GROUP BY anio, mes_num, cat.cat_id
+        ) AS v2
+        GROUP BY v2.anio, v2.mes_num
+)
+-- Ordenamos para que el reporte se vea cronológico desde lo más reciente
+ORDER BY v1.anio DESC, v1.mes_num DESC;
+
 
 # 13. Recupera el nombre del cliente que ha realizado más de 3 pedidos y que en el 100% de ellos ha utilizado el métod0 de pago 'Transferencia'.
 #
