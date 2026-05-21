@@ -639,7 +639,9 @@ WHERE con_id IN (SELECT con_id
 #
 # --------------------------------------------------------------------
 # 10 - En la base de tienda: Todos los precios, montos, totales y subtotales deben estar formateados a moneda y redondeados a 2 decimales.
-#
+USE tienda;
+
+
 # 1. Recupera el ID del pedido y el monto del pago; para aquellos pagos cuyo monto no coincide exactamente con el total del pedido relacionado (ped_total) en la tabla pedido.
 #
 # 2. Recupera el nombre del cliente y su correo; para aquellos clientes cuyo gasto total acumulado representa más del 5% de los ingresos totales históricos de la tienda.
@@ -656,19 +658,336 @@ WHERE con_id IN (SELECT con_id
 #
 # 8. Recupera el nombre del cliente que ha comprado productos de la categoría 'Electrónica' pero que nunca ha realizado una compra en la categoría 'Salud'.
 #
-# 9. Recupera el nombre del cliente y su teléfono de aquellos que estaban en el top 25% de compradores el año pasado pero que no han realizado ningún pedido en los últimos 3 meses.
-#
+# 9. Recupera el nombre del cliente y su teléfono de aquellos que estaban en el top 25%
+# de compradores el año pasado pero que no han realizado ningún pedido en los últimos 3 meses.
+
+# 9.1 datos de los clientes y pedidos del año pasado
+SELECT *
+FROM cliente cli
+         INNER JOIN pedido ped
+                    ON cli.cli_id = ped.ped_cli_id
+WHERE (YEAR(ped_fecha_hora) = (YEAR(CURRENT_DATE) - 1));
+
+# 9.2 id y n_compras por cliente
+SELECT cli_id,
+       COUNT(cli_id) AS n_compras
+FROM cliente cli
+         INNER JOIN pedido ped
+                    ON cli.cli_id = ped.ped_cli_id
+WHERE (YEAR(ped_fecha_hora) = YEAR(CURRENT_DATE) - 1)
+GROUP BY cli_id;
+
+# top 25%: (9/4) = 2.5 = 2
+SELECT cli_id,
+       COUNT(cli_id) AS n_compras
+FROM cliente cli
+         INNER JOIN pedido ped
+                    ON cli.cli_id = ped.ped_cli_id
+WHERE (YEAR(ped_fecha_hora) = YEAR(CURRENT_DATE) - 1)
+GROUP BY cli_id
+LIMIT 2;
+
+# contar cuantos registros son:
+SELECT COUNT(*) AS n_2025
+FROM (SELECT cli_id,
+             COUNT(cli_id) AS n_compras
+      FROM cliente cli
+               INNER JOIN pedido ped
+                          ON cli.cli_id = ped.ped_cli_id
+      WHERE (YEAR(ped_fecha_hora) = YEAR(CURRENT_DATE) - 1)
+      GROUP BY cli_id) tb;
+
+# 9.3 obtener el 25% de los clientes con más compras
+# SELECT cli_id,
+#        COUNT(cli_id) AS n_compras
+# 	FROM cliente cli
+#     INNER JOIN pedido ped
+# 		ON cli.cli_id = ped.ped_cli_id
+#     WHERE (YEAR(ped_fecha_hora) = YEAR(CURRENT_DATE) - 1 )
+#     GROUP BY cli_id
+#     ORDER BY n_compras DESC
+#     LIMIT (n_rows)/4;
+
+SELECT cli_id,
+       COUNT(cli_id) AS n_compras
+FROM cliente cli
+         INNER JOIN pedido ped
+                    ON cli.cli_id = ped.ped_cli_id
+WHERE (YEAR(ped_fecha_hora) = YEAR(CURRENT_DATE) - 1)
+GROUP BY cli_id
+ORDER BY n_compras DESC
+LIMIT 1;
+
+
+# 9.4 clientes que no han realizado ningún pedido en los últimos 3 meses (22 ids)
+SELECT *
+FROM cliente cli
+         INNER JOIN pedido ped
+                    ON cli.cli_id = ped.ped_cli_id
+WHERE (DATE(ped_fecha_hora)
+    NOT IN ( # pedidos en los ultimos meses
+           SELECT DATE(p.ped_fecha_hora)
+           FROM cliente c
+                    INNER JOIN pedido p
+                               ON c.cli_id = p.ped_cli_id
+           WHERE DATE(p.ped_fecha_hora) BETWEEN SUBDATE(CURRENT_DATE, INTERVAL 3 MONTH) AND CURRENT_DATE)
+          );
+
+# solo su id: (9 ids)
+SELECT DISTINCT ped.ped_cli_id
+FROM cliente cli
+         INNER JOIN pedido ped
+                    ON cli.cli_id = ped.ped_cli_id
+WHERE (DATE(ped_fecha_hora)
+    IN ( # pedidos en los ultimos meses
+           SELECT DATE(p.ped_fecha_hora)
+           FROM cliente c
+                    INNER JOIN pedido p
+                               ON c.cli_id = p.ped_cli_id
+           WHERE DATE(p.ped_fecha_hora) BETWEEN SUBDATE(CURRENT_DATE, INTERVAL 3 MONTH) AND CURRENT_DATE)
+          )
+ORDER BY ped.ped_cli_id;
+
+SELECT *
+FROM pedido;
+
+# codigo final:
+SELECT cli.cli_nombre,
+       cli.cli_telefono
+FROM cliente cli
+WHERE cli.cli_id IN (
+
+    -- ====================================================================
+    -- SUBCONSULTA 1: OBTENER A LOS DEL TOP 25% DEL AÑO PASADO
+    -- ====================================================================
+    SELECT t1.ped_cli_id
+    FROM (
+             -- Base: Clientes y lo que gastaron el año pasado
+             SELECT ped_cli_id, SUM(ped_total) AS gasto
+             FROM pedido
+             WHERE YEAR(ped_fecha_hora) = YEAR(CURRENT_DATE) - 1
+             GROUP BY ped_cli_id) t1
+
+    WHERE (
+              -- Lógica de Ranking: ¿Cuántos clientes gastaron MÁS o IGUAL que t1?
+              SELECT COUNT(*)
+              FROM (SELECT ped_cli_id, SUM(ped_total) AS gasto
+                    FROM pedido
+                    WHERE YEAR(ped_fecha_hora) = YEAR(CURRENT_DATE) - 1
+                    GROUP BY ped_cli_id) t2
+              WHERE t2.gasto >= t1.gasto) <= (
+              -- Matemáticas: Calcular el 25% (0.25) de los clientes totales de ese año
+              SELECT COUNT(DISTINCT ped_cli_id) * 0.25
+              FROM pedido
+              WHERE YEAR(ped_fecha_hora) = YEAR(CURRENT_DATE) - 1))
+  AND cli.cli_id NOT IN (
+
+    -- ====================================================================
+    -- SUBCONSULTA 2: EXCLUIR A LOS QUE COMPRARON EN LOS ÚLTIMOS 3 MESES
+    -- ====================================================================
+    SELECT ped_cli_id
+    FROM pedido
+    WHERE ped_fecha_hora >= DATE_SUB(CURRENT_DATE, INTERVAL 3 MONTH));
+
+
+SELECT *
+FROM pedido;
+
+SELECT *
+FROM cliente;
+
 # 10. Recupera el nombre del producto y el stock de productos que no se han vendido ni una sola vez en los últimos 6 meses y cuyo stock es superior a 100 unidades.
 #
 # 11. Recupera el nombre de la categoría cuyo volumen de ventas total es superior al promedio de ventas de todas las categorías juntas.
 #
 # 12. Recupera el nombre de la categoría que más vendió en cada mes de cada año.
-#
-# 13. Recupera el nombre del cliente que ha realizado más de 3 pedidos y que en el 100% de ellos ha utilizado el método de pago 'Transferencia'.
+
+# 12.1 $_total de productos vendidos por mes y año
+SELECT cat.cat_nombre            AS categoria,
+       YEAR(p.ped_fecha_hora)    AS anio,
+       MONTHNAME(ped_fecha_hora) AS mes,
+       SUM(ped_total)            AS prod_vendidos
+FROM categoria cat
+         INNER JOIN producto pro
+                    ON cat.cat_id = pro.prod_cat_id
+         INNER JOIN detalle_pedido dp
+                    ON pro.prod_id = dp.det_prod_id
+         INNER JOIN pedido p
+                    ON dp.det_ped_id = p.ped_id
+GROUP BY categoria, anio, mes
+ORDER BY anio, mes, prod_vendidos DESC;
+
+# v2
+SELECT YEAR(ped.ped_fecha_hora) AS anio,
+       MONTH(ped.ped_fecha_hora) AS mes_num,
+       MONTHNAME(ped.ped_fecha_hora) AS mes,
+       cat.cat_nombre,
+       SUM(det.det_subtotal) AS total_vendido
+    FROM categoria cat
+    INNER JOIN producto pro ON cat.cat_id = pro.prod_cat_id
+    INNER JOIN detalle_pedido det ON pro.prod_id = det.det_prod_id
+    INNER JOIN pedido ped ON det.det_ped_id = ped.ped_id
+    GROUP BY anio, mes_num, mes, cat.cat_id, cat.cat_nombre;
+
+
+SELECT *
+FROM (
+    SELECT cat.cat_nombre            AS categoria,
+       YEAR(p.ped_fecha_hora)    AS anio,
+       MONTHNAME(ped_fecha_hora) AS mes,
+       SUM(ped_total)            AS prod_vendidos
+FROM categoria cat
+         INNER JOIN producto pro
+                    ON cat.cat_id = pro.prod_cat_id
+         INNER JOIN detalle_pedido dp
+                    ON pro.prod_id = dp.det_prod_id
+         INNER JOIN pedido p
+                    ON dp.det_ped_id = p.ped_id
+GROUP BY categoria, anio, mes
+ORDER BY anio, mes, prod_vendidos DESC
+     ) tb1;
+
+
+
+
+SELECT SUM(ped_total) AS prod_vendidos
+FROM categoria cat
+         INNER JOIN producto pro
+                    ON cat.cat_id = pro.prod_cat_id
+         INNER JOIN detalle_pedido dp
+                    ON pro.prod_id = dp.det_prod_id
+         INNER JOIN pedido p
+                    ON dp.det_ped_id = p.ped_id
+GROUP BY cat_nombre, YEAR(ped_fecha_hora), MONTHNAME(ped_fecha_hora)
+ORDER BY YEAR(ped_fecha_hora), MONTHNAME(ped_fecha_hora), prod_vendidos DESC;
+
+
+# el que más vendio por mes
+
+SELECT cat.cat_nombre            AS categoria,
+       YEAR(pedi.ped_fecha_hora)    AS anio,
+       MONTHNAME(ped_fecha_hora) AS mes,
+       MAX(ped_total)            AS prod_vendidos
+
+FROM categoria cat
+         INNER JOIN producto pro
+                    ON cat.cat_id = pro.prod_cat_id
+         INNER JOIN detalle_pedido dp
+                    ON pro.prod_id = dp.det_prod_id
+         INNER JOIN pedido pedi
+                    ON dp.det_ped_id = pedi.ped_id
+
+GROUP BY categoria, anio, mes;
+
+
+
+# v1:
+-- Paso 3: Unir las ventas por categoría con los máximos para saber QUIÉN fue el que más vendió
+SELECT q_ventas.anio,
+       q_ventas.mes_nombre,
+       q_ventas.cat_nombre AS categoria_top,
+       CONCAT('$ ', FORMAT(q_ventas.total_vendido, 2), ' MXN') AS ingresos
+FROM (
+    -- Paso 1: Sacar cuánto vendió CADA categoría en cada mes y año
+    SELECT YEAR(p.ped_fecha_hora) AS anio,
+           MONTHNAME(p.ped_fecha_hora) AS mes_nombre,
+           MONTH(p.ped_fecha_hora) AS mes_num,
+           c.cat_id,
+           c.cat_nombre,
+           SUM(dp.det_subtotal) AS total_vendido
+    FROM categoria c
+    INNER JOIN producto pr ON c.cat_id = pr.prod_cat_id
+    INNER JOIN detalle_pedido dp ON pr.prod_id = dp.det_prod_id
+    INNER JOIN pedido p ON dp.det_ped_id = p.ped_id
+    GROUP BY anio, mes_nombre, mes_num, c.cat_id, c.cat_nombre
+) AS q_ventas
+
+INNER JOIN (
+    -- Paso 2: Descubrir cuál fue el NÚMERO MÁXIMO vendido en cada mes y año (sin importar la categoría)
+    SELECT anio,
+           mes_num,
+           MAX(total_vendido) AS maximo_del_mes
+    FROM (
+        -- (Se repite la consulta base del Paso 1 para que MySQL pueda calcular el máximo)
+        SELECT YEAR(p.ped_fecha_hora) AS anio,
+               MONTH(p.ped_fecha_hora) AS mes_num,
+               SUM(dp.det_subtotal) AS total_vendido
+        FROM producto pr
+        INNER JOIN detalle_pedido dp ON pr.prod_id = dp.det_prod_id
+        INNER JOIN pedido p ON dp.det_ped_id = p.ped_id
+        GROUP BY anio, mes_num, pr.prod_cat_id
+    ) AS ventas_agrupadas
+    GROUP BY anio, mes_num
+) AS q_maximos
+  -- El JOIN mágico: Cruza el año, el mes y empareja la venta de la categoría con el récord máximo
+  ON q_ventas.anio = q_maximos.anio
+ AND q_ventas.mes_num = q_maximos.mes_num
+ AND q_ventas.total_vendido = q_maximos.maximo_del_mes
+
+ORDER BY q_ventas.anio DESC, q_ventas.mes_num DESC;
+
+# v2:
+# recuperar el nombre de la categoria que mas vendio en cada mes de cada ano
+SELECT
+	q1.ped_anio,
+	q1.ped_mes,
+	q1.cat_nombre,
+	q1.det_total_ventas
+	FROM (
+		# calcular ventas totales por categoria, mes y ano
+		SELECT
+			c.cat_nombre,
+			YEAR(p.ped_fecha_hora) AS ped_anio,
+			MONTH(p.ped_fecha_hora) AS ped_mes,
+			SUM(d.det_subtotal) AS det_total_ventas
+			FROM categoria AS c
+			INNER JOIN producto AS pr
+				ON c.cat_id = pr.prod_cat_id
+			INNER JOIN detalle_pedido AS d
+				ON pr.prod_id = d.det_prod_id
+			INNER JOIN pedido AS p
+				ON d.det_ped_id = p.ped_id
+			GROUP BY
+				c.cat_nombre,
+				YEAR(p.ped_fecha_hora),
+				MONTH(p.ped_fecha_hora)
+	) AS q1
+	INNER JOIN (
+		# obtener el maximo nivel de ventas logrado en cada mes y ano
+		SELECT
+			q_in.ped_anio,
+			q_in.ped_mes,
+			MAX(q_in.det_total_ventas) AS det_max_ventas
+			FROM (
+				# subconsulta de agrupacion por id de categoria
+				SELECT
+					YEAR(p_in.ped_fecha_hora) AS ped_anio,
+					MONTH(p_in.ped_fecha_hora) AS ped_mes,
+					SUM(d_in.det_subtotal) AS det_total_ventas
+					FROM producto AS pr_in
+					INNER JOIN detalle_pedido AS d_in
+						ON pr_in.prod_id = d_in.det_prod_id
+					INNER JOIN pedido AS p_in
+						ON d_in.det_ped_id = p_in.ped_id
+					GROUP BY
+						pr_in.prod_cat_id,
+						YEAR(p_in.ped_fecha_hora),
+						MONTH(p_in.ped_fecha_hora)
+			) AS q_in
+			GROUP BY
+				q_in.ped_anio,
+				q_in.ped_mes
+	) AS q2
+		ON q1.ped_anio = q2.ped_anio AND q1.ped_mes = q2.ped_mes AND q1.det_total_ventas = q2.det_max_ventas
+	ORDER BY
+		q1.ped_anio ASC,
+		q1.ped_mes ASC;
+
+# 13. Recupera el nombre del cliente que ha realizado más de 3 pedidos y que en el 100% de ellos ha utilizado el métod0 de pago 'Transferencia'.
 #
 # 14. Recupera el nombre del cliente de la tabla cliente; cuyo pedido más reciente tuvo un total superior al total de su primer pedido registrado
 #
-# 15. Recupera el método de pago más utilizado en los pedidos realizados por los 10 clientes que más compras han efectuado en la historia de la tienda.
+# 15. Recupera el métod0 de pago más utilizado en los pedidos realizados por los 10 clientes que más compras han efectuado en la historia de la tienda.
 #
 # 16. Recupera el nombre del cliente y su teléfono; para aquellos que han realizado compras en al menos tres categorías distintas de productos.
 #
