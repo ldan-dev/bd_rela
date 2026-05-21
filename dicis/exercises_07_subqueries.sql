@@ -34,63 +34,85 @@ USE agenda;
 
 # 1.1 citas de cada contacto
 SELECT *
-    FROM contacto
-    INNER JOIN cita cit
-        ON contacto.con_id = cit.cit_con_id;
+FROM contacto
+         INNER JOIN cita cit
+                    ON contacto.con_id = cit.cit_con_id;
 
 # 1.2 numero de citas por contacto
-SELECT con_id, COUNT(*)
-    FROM contacto
-    INNER JOIN cita cit
-        ON contacto.con_id = cit.cit_con_id
-    WHERE con_id = 2
-    GROUP BY con_id;
+SELECT con_id,
+       COUNT(*) AS n_citas
+FROM contacto
+         INNER JOIN cita cit
+                    ON contacto.con_id = cit.cit_con_id
+GROUP BY con_id
+HAVING n_citas > 2;
 
-# 1.3 juntar todo:
+# 1.3 tod0 junto
 SELECT *,
-        (
-            SELECT COUNT(*)
-                FROM contacto c2
-                INNER JOIN cita cit
-                    ON c2.con_id = cit.cit_con_id
-                WHERE c1.con_id = c2.con_id
-                GROUP BY con_id
-            ) AS n_citas
-    FROM contacto c1
-    INNER JOIN cita cit
-        ON c1.con_id = cit.cit_con_id
-    WHERE ((
-            SELECT COUNT(*)
-                FROM contacto c2
-                INNER JOIN cita cit
-                    ON c2.con_id = cit.cit_con_id
-                WHERE c1.con_id = c2.con_id
-                GROUP BY con_id
-            ) ) > 2;
-    #GROUP BY con_id;
+       (SELECT COUNT(*) AS n_citas
+        FROM contacto c_
+                 INNER JOIN cita cit
+                            ON con.con_id = cit.cit_con_id
+        WHERE con.con_id = c_.con_id
+        GROUP BY con_id
+        HAVING n_citas > 2) AS conteo
 
-# ya terminado:
-SELECT c1.con_id,
-        (
-            SELECT COUNT(*)
-                FROM contacto c2
-                INNER JOIN cita cit
-                    ON c2.con_id = cit.cit_con_id
-                WHERE c1.con_id = c2.con_id
-                GROUP BY con_id
-            ) AS n_citas
-    FROM contacto c1
-    INNER JOIN cita cit
-        ON c1.con_id = cit.cit_con_id
-    WHERE ((
-            SELECT COUNT(*)
-                FROM contacto c2
-                INNER JOIN cita cit
-                    ON c2.con_id = cit.cit_con_id
-                WHERE c1.con_id = c2.con_id
-                GROUP BY con_id
-            ) ) > 2
-    GROUP BY con_id;
+FROM contacto con
+WHERE (con_id IN (SELECT con_id
+                  FROM contacto
+                           INNER JOIN cita cit
+                                      ON contacto.con_id = cit.cit_con_id
+                  GROUP BY con_id
+                  HAVING COUNT(*) > 2)
+          );
+
+
+
+# # 1.3 juntar todo:
+# SELECT *,
+#         (
+#             SELECT COUNT(*)
+#                 FROM contacto c2
+#                 INNER JOIN cita cit
+#                     ON c2.con_id = cit.cit_con_id
+#                 WHERE c1.con_id = c2.con_id
+#                 GROUP BY con_id
+#             ) AS n_citas
+#     FROM contacto c1
+#     INNER JOIN cita cit
+#         ON c1.con_id = cit.cit_con_id
+#     WHERE ((
+#             SELECT COUNT(*)
+#                 FROM contacto c2
+#                 INNER JOIN cita cit
+#                     ON c2.con_id = cit.cit_con_id
+#                 WHERE c1.con_id = c2.con_id
+#                 GROUP BY con_id
+#             ) ) > 2;
+#     #GROUP BY con_id;
+#
+# # ya terminado:
+# SELECT c1.con_id,
+#         (
+#             SELECT COUNT(*)
+#                 FROM contacto c2
+#                 INNER JOIN cita cit
+#                     ON c2.con_id = cit.cit_con_id
+#                 WHERE c1.con_id = c2.con_id
+#                 GROUP BY con_id
+#             ) AS n_citas
+#     FROM contacto c1
+#     INNER JOIN cita cit
+#         ON c1.con_id = cit.cit_con_id
+#     WHERE ((
+#             SELECT COUNT(*)
+#                 FROM contacto c2
+#                 INNER JOIN cita cit
+#                     ON c2.con_id = cit.cit_con_id
+#                 WHERE c1.con_id = c2.con_id
+#                 GROUP BY con_id
+#             ) ) > 2
+#     GROUP BY con_id;
 
 
 # 2. Recupera el promedio de citas por contacto.
@@ -98,56 +120,132 @@ SELECT c1.con_id,
 # 2.1 contar cuantas citas por contacto hay
 SELECT con.con_id,
        COUNT(*) AS n_cit
-    FROM cita
-    INNER JOIN contacto con
-        ON cita.cit_con_id = con.con_id
-    GROUP BY con.con_id;
-
+FROM cita
+         INNER JOIN contacto con
+                    ON cita.cit_con_id = con.con_id
+GROUP BY con.con_id;
 
 
 # 2.2 tod0 completo
 SELECT AVG(n_cit) AS prom_n
-    FROM (
-        SELECT COUNT(*) AS n_cit
-    FROM cita
-    INNER JOIN contacto con
-        ON cita.cit_con_id = con.con_id
-    GROUP BY con.con_id
-     ) tb_conteo;
+FROM (SELECT COUNT(*) AS n_cit
+      FROM cita
+               INNER JOIN contacto con
+                          ON cita.cit_con_id = con.con_id
+      GROUP BY con.con_id) tb_conteo;
 
 
-# 3. Recupera el nombre del contacto y el correo electrónico de aquellos contactos que tienen un número de citas superior al promedio de citas de todos los contactos registrados.
+# 3. Recupera el nombre del contacto y el correo electrónico de aquellos contactos que tienen un número de citas superior
+# al promedio de citas de todos los contactos registrados.
+
 
 SELECT c1.con_nombre,
        c1.con_correo,
-        (SELECT con.con_id,
-       COUNT(*) AS n_cit
-    FROM cita
-    INNER JOIN contacto con
-        ON cita.cit_con_id = con.con_id
-    WHERE c1.con_id = con.con_id
-    GROUP BY con.con_id
-    )
+       (SELECT con.con_id,
+               COUNT(*) AS n_cit
+        FROM cita
+                 INNER JOIN contacto con
+                            ON cita.cit_con_id = con.con_id
+        WHERE c1.con_id = con.con_id
+        GROUP BY con.con_id) tb
 
-    FROM contacto c1
-    INNER JOIN cita cit
-        ON c1.con_id = cit.cit_con_id
+FROM contacto c1
+         INNER JOIN cita cit
+                    ON c1.con_id = cit.cit_con_id;
 ;
+
+SELECT c1.con_nombre, c1.con_correo
+FROM contacto c1
+         INNER JOIN cita cit ON c1.con_id = cit.cit_con_id
+GROUP BY c1.con_id, c1.con_nombre, c1.con_correo
+HAVING COUNT(*) > (SELECT AVG(n_cit)
+                   FROM (SELECT COUNT(*) AS n_cit
+                         FROM cita
+                         GROUP BY cit_con_id) tb_conteo);
 
 # 9 y 12 de la ultima bd (tienda) es el examen
 
 
-# 4. Recupera el nombre del contacto y el lugar de la cita, para las citas programadas para la fecha más lejana registrada en el sistema, siempre que el contacto tenga una dirección registrada (no nula).
+# 4. Recupera el nombre del contacto y el lugar de la cita, para las citas programadas para la fecha más
+# lejana registrada en el sistema, siempre que el contacto tenga una dirección registrada (no nula).
+
+# fecha más lejana en el sistema:
+SELECT c_le.cit_fecha AS fecha_lejana
+FROM cita c_le
+ORDER BY fecha_lejana DESC
+LIMIT 1;
+
+# tod0 junto
+SELECT con.con_nombre,
+       cit.cit_lugar
+FROM contacto con
+         INNER JOIN cita cit
+                    ON con.con_id = cit.cit_con_id
+
+WHERE (con_direccion IS NOT NULL AND cit.cit_fecha = (SELECT c_le.cit_fecha AS fecha_lejana
+                                                      FROM cita c_le
+                                                      ORDER BY fecha_lejana DESC
+                                                      LIMIT 1)
+          );
 
 # 5. Recupera los datos de los contactos que han tenido citas en más de un lugar diferente.
-#
+
+# ej.
+SELECT *
+FROM cita
+WHERE cit_con_id = 5;
+# 4 , via alta esta 2 veces
+
+# 1. ver id de los contactos y cuantas apariciones tienen
+SELECT con_id,
+       COUNT(DISTINCT cit_lugar) AS apariciones_contacto
+FROM contacto con
+         INNER JOIN cita cit
+                    ON con.con_id = cit.cit_con_id
+GROUP BY con_id
+HAVING apariciones_contacto > 1 # ha estado en más de un lugar diferente
+ORDER BY apariciones_contacto DESC;
+
+# 2. solo recuperando la lista de los ids para la consulta final
+SELECT con_id
+FROM contacto con
+         INNER JOIN cita cit
+                    ON con.con_id = cit.cit_con_id
+GROUP BY con_id
+HAVING COUNT(DISTINCT cit_lugar) > 1;
+# ha estado en más de un lugar diferente
+
+# 3. consulta final
+SELECT *
+    FROM contacto
+    WHERE con_id IN (SELECT con_id
+                     FROM contacto con
+                              INNER JOIN cita cit
+                                         ON con.con_id = cit.cit_con_id
+                     GROUP BY con_id
+                     HAVING COUNT(DISTINCT cit_lugar) > 1);
+
+
+
 # 6. Recupera los datos de cada contacto y los datos de su cita más reciente
-#
+
+# 6.1 cita más reciente por contacto
+SELECT con_id,
+       MAX(cit_fecha) AS fecha_reciente
+	FROM contacto con
+    INNER JOIN cita cit
+		ON con.con_id = cit.cit_con_id
+
+	GROUP BY con_id
+    ORDER BY con_id;
+
+
+
 # 7. Recupera los datos de los contactos que no hayan tenido citas en los últimos 2 meses.
 #
 # 8. Recupera los datos de los contactos que han tenido una cita en la misma fecha que el contacto con más citas.
 #
-# 9. Recupera los datos de los contactos que han tenido más citas en cada (año, mes).
+# 9. Recupera los datos de los contactos que han 1 más citas en cada (año, mes).
 #
 # --------------------------------------------------------------------
 # 02 - En la base de las carreras:
