@@ -175,6 +175,10 @@ FROM cita c_le
 ORDER BY fecha_lejana DESC
 LIMIT 1;
 
+
+SELECT MAX(c_le.cit_fecha) AS fecha_lejana
+FROM cita c_le;
+
 # tod0 junto
 SELECT con.con_nombre,
        cit.cit_lugar
@@ -182,10 +186,8 @@ FROM contacto con
          INNER JOIN cita cit
                     ON con.con_id = cit.cit_con_id
 
-WHERE (con_direccion IS NOT NULL AND cit.cit_fecha = (SELECT c_le.cit_fecha AS fecha_lejana
-                                                      FROM cita c_le
-                                                      ORDER BY fecha_lejana DESC
-                                                      LIMIT 1)
+WHERE (con_direccion IS NOT NULL AND cit.cit_fecha = (SELECT MAX(c_le.cit_fecha) AS fecha_lejana
+                                                      FROM cita c_le)
           );
 
 # 5. Recupera los datos de los contactos que han tenido citas en más de un lugar diferente.
@@ -217,36 +219,269 @@ HAVING COUNT(DISTINCT cit_lugar) > 1;
 
 # 3. consulta final
 SELECT *
-    FROM contacto
-    WHERE con_id IN (SELECT con_id
-                     FROM contacto con
-                              INNER JOIN cita cit
-                                         ON con.con_id = cit.cit_con_id
-                     GROUP BY con_id
-                     HAVING COUNT(DISTINCT cit_lugar) > 1);
+FROM contacto
+WHERE con_id IN (SELECT con_id
+                 FROM contacto con
+                          INNER JOIN cita cit
+                                     ON con.con_id = cit.cit_con_id
+                 GROUP BY con_id
+                 HAVING COUNT(DISTINCT cit_lugar) > 1);
 
 
 
 # 6. Recupera los datos de cada contacto y los datos de su cita más reciente
+# con más reciente es la fecha y la hora? o solo fecha????
 
 # 6.1 cita más reciente por contacto
 SELECT con_id,
-       MAX(cit_fecha) AS fecha_reciente
-	FROM contacto con
-    INNER JOIN cita cit
-		ON con.con_id = cit.cit_con_id
+       MAX(DISTINCT cit_fecha) AS fecha_reciente # no estoy seguro si el distinct si va
+FROM contacto con
+         INNER JOIN cita cit
+                    ON con.con_id = cit.cit_con_id
+GROUP BY con_id
+ORDER BY con_id;
 
-	GROUP BY con_id
-    ORDER BY con_id;
 
+SELECT *
+FROM contacto con
+         INNER JOIN cita cit
+                    ON con.con_id = cit.cit_con_id
+WHERE (con_id, cit_fecha) IN (SELECT con_id,
+                                     MAX(DISTINCT cit_fecha) AS fecha_reciente
+                              FROM contacto con
+                                       INNER JOIN cita cit
+                                                  ON con.con_id = cit.cit_con_id
+
+                              GROUP BY con_id
+                              ORDER BY con_id);
 
 
 # 7. Recupera los datos de los contactos que no hayan tenido citas en los últimos 2 meses.
-#
+
+SELECT *
+FROM contacto;
+# 64
+
+# 7.1 citas en los últimos meses:
+SELECT *
+FROM cita
+WHERE (cit_fecha BETWEEN SUBDATE(CURRENT_DATE, INTERVAL 2 MONTH) AND CURRENT_DATE);
+# solo 2 contactos (29 y 43) por lo tanto, sin estos son 62 contactos
+
+# 7.2 solo recuperar el id de la cita:
+SELECT cit_id
+FROM cita
+WHERE (cit_fecha BETWEEN SUBDATE(CURRENT_DATE, INTERVAL 2 MONTH) AND CURRENT_DATE);
+
+# 7.3 usandolo como subconsulta
+
+
+SELECT *
+FROM contacto
+WHERE (
+          con_id NOT IN (SELECT con.con_id
+                         FROM contacto con
+                                  LEFT JOIN cita cit # traer contactos aunque no tengan citas
+                                            ON con.con_id = cit.cit_con_id
+                         WHERE (cit_fecha BETWEEN SUBDATE(CURRENT_DATE, INTERVAL 2 MONTH) AND CURRENT_DATE))
+          );
+
+
 # 8. Recupera los datos de los contactos que han tenido una cita en la misma fecha que el contacto con más citas.
-#
+
+# 8.1 obtener el contacto con más citas (conteo para comprobar):
+SELECT con_id,
+       COUNT(con_id) AS conteo
+FROM contacto con
+         INNER JOIN cita cit
+                    ON con.con_id = cit.cit_con_id
+GROUP BY con_id
+ORDER BY conteo DESC
+LIMIT 1;
+
+# 8.2 solo el id (del contacto con más citas)
+SELECT con_id
+FROM contacto con
+         INNER JOIN cita cit
+                    ON con.con_id = cit.cit_con_id
+GROUP BY con_id
+ORDER BY COUNT(con_id) DESC
+LIMIT 1;
+
+# 8.3 obtener las fechas de citas del contacto con más citas:
+SELECT DISTINCT cit_fecha
+# SELECT *
+FROM contacto con
+         INNER JOIN cita cit
+                    ON con.con_id = cit.cit_con_id
+WHERE con.con_id = (SELECT con_id
+                    FROM contacto con
+                             INNER JOIN cita cit
+                                        ON con.con_id = cit.cit_con_id
+                    GROUP BY con_id
+                    ORDER BY COUNT(con_id) DESC
+                    LIMIT 1);
+
+
+# 8.4 ver citas con esas fechas
+SELECT *
+FROM contacto con0
+         INNER JOIN cita cit0
+                    ON con0.con_id = cit0.cit_con_id
+WHERE cit_fecha IN (SELECT DISTINCT cit_fecha
+                    FROM contacto con
+                             INNER JOIN cita cit
+                                        ON con.con_id = cit.cit_con_id
+                    WHERE con.con_id = (SELECT con_id
+                                        FROM contacto con
+                                                 INNER JOIN cita cit
+                                                            ON con.con_id = cit.cit_con_id
+                                        GROUP BY con_id
+                                        ORDER BY COUNT(con_id) DESC
+                                        LIMIT 1));
+
+# 8.5 ids de contactos con citas en el mismo dia que el que tiene más citas
+SELECT DISTINCT con_id
+FROM contacto con0
+         INNER JOIN cita cit0
+                    ON con0.con_id = cit0.cit_con_id
+WHERE cit_fecha IN (SELECT DISTINCT cit_fecha
+                    FROM contacto con
+                             INNER JOIN cita cit
+                                        ON con.con_id = cit.cit_con_id
+                    WHERE con.con_id = (SELECT con_id
+                                        FROM contacto con
+                                                 INNER JOIN cita cit
+                                                            ON con.con_id = cit.cit_con_id
+                                        GROUP BY con_id
+                                        ORDER BY COUNT(con_id) DESC
+                                        LIMIT 1));
+
+SELECT *
+FROM contacto
+WHERE (
+          con_id IN (SELECT DISTINCT con_id
+                     FROM contacto con0
+                              INNER JOIN cita cit0
+                                         ON con0.con_id = cit0.cit_con_id
+                     WHERE cit_fecha IN (SELECT DISTINCT cit_fecha
+                                         FROM contacto con
+                                                  INNER JOIN cita cit
+                                                             ON con.con_id = cit.cit_con_id
+                                         WHERE con.con_id = (SELECT con_id
+                                                             FROM contacto con
+                                                                      INNER JOIN cita cit
+                                                                                 ON con.con_id = cit.cit_con_id
+                                                             GROUP BY con_id
+                                                             ORDER BY COUNT(con_id) DESC
+                                                             LIMIT 1)))
+          );
+
+# si no quiere el contacto con más citas y solo los otros:
+
+SELECT DISTINCT con_id
+FROM contacto con0
+         INNER JOIN cita cit0
+                    ON con0.con_id = cit0.cit_con_id
+WHERE (cit_fecha IN (SELECT DISTINCT cit_fecha
+                     FROM contacto con
+                              INNER JOIN cita cit
+                                         ON con.con_id = cit.cit_con_id
+                     WHERE con.con_id = (SELECT con_id
+                                         FROM contacto con
+                                                  INNER JOIN cita cit
+                                                             ON con.con_id = cit.cit_con_id
+                                         GROUP BY con_id
+                                         ORDER BY COUNT(con_id) DESC
+                                         LIMIT 1))
+    AND con_id != (SELECT con_id
+                   FROM contacto con
+                            INNER JOIN cita cit
+                                       ON con.con_id = cit.cit_con_id
+                   GROUP BY con_id
+                   ORDER BY COUNT(con_id) DESC
+                   LIMIT 1)
+          );
+
+
+SELECT *
+FROM contacto
+WHERE (
+          con_id IN (SELECT DISTINCT con_id
+                     FROM contacto con0
+                              INNER JOIN cita cit0
+                                         ON con0.con_id = cit0.cit_con_id
+                     WHERE (cit_fecha IN (SELECT DISTINCT cit_fecha
+                                          FROM contacto con
+                                                   INNER JOIN cita cit
+                                                              ON con.con_id = cit.cit_con_id
+                                          WHERE con.con_id = (SELECT con_id
+                                                              FROM contacto con
+                                                                       INNER JOIN cita cit
+                                                                                  ON con.con_id = cit.cit_con_id
+                                                              GROUP BY con_id
+                                                              ORDER BY COUNT(con_id) DESC
+                                                              LIMIT 1))
+                         AND con_id != (SELECT con_id
+                                        FROM contacto con
+                                                 INNER JOIN cita cit
+                                                            ON con.con_id = cit.cit_con_id
+                                        GROUP BY con_id
+                                        ORDER BY COUNT(con_id) DESC
+                                        LIMIT 1)
+                               ))
+          );
+
+
 # 9. Recupera los datos de los contactos que han 1 más citas en cada (año, mes).
-#
+
+# 9.1 conteo de citas:
+SELECT con_id,
+       COUNT(con_id) AS n_citas
+FROM contacto con
+         INNER JOIN cita cit
+                    ON con.con_id = cit.cit_con_id
+GROUP BY con_id;
+
+# 9.2 citas agrupadas por año y mes (donde n > 1)
+# SELECT YEAR(cit_fecha) AS anio,
+#        MONTHNAME(cit_fecha) AS mes,
+#     COUNT(*) AS n_citas
+# 	FROM contacto con
+#     INNER JOIN cita cit
+# 		ON con.con_id = cit.cit_con_id
+#     GROUP BY anio, mes
+#     HAVING n_citas > 1;
+
+SELECT con_id,
+       YEAR(cit_fecha)      AS anio,
+       MONTHNAME(cit_fecha) AS mes,
+       COUNT(cit_id)        AS n_citas
+FROM contacto con
+         INNER JOIN cita cit
+                    ON con.con_id = cit.cit_con_id
+GROUP BY con_id, anio, mes
+HAVING n_citas > 1;
+
+# 9.3 recuperar solo el id:
+SELECT con_id
+FROM contacto con
+         INNER JOIN cita cit
+                    ON con.con_id = cit.cit_con_id
+GROUP BY con_id, YEAR(cit_fecha), MONTHNAME(cit_fecha)
+HAVING COUNT(cit_id) > 1;
+
+
+# recuperar la información de estos
+SELECT *
+FROM contacto
+WHERE con_id IN (SELECT con_id
+                 FROM contacto con
+                          INNER JOIN cita cit
+                                     ON con.con_id = cit.cit_con_id
+                 GROUP BY con_id, YEAR(cit_fecha), MONTHNAME(cit_fecha)
+                 HAVING COUNT(cit_id) > 1);
+
 # --------------------------------------------------------------------
 # 02 - En la base de las carreras:
 # 1. Recupera la cantidad de estudiantes en los semestres 1, 2, 3 a 6 y de 7 en adelante por carrera.
@@ -438,5 +673,6 @@ SELECT con_id,
 # 16. Recupera el nombre del cliente y su teléfono; para aquellos que han realizado compras en al menos tres categorías distintas de productos.
 #
 #
+
 
 
